@@ -70,7 +70,8 @@ export interface Exercise {
   load: LoadStyle;
   /** Done one side at a time, so the reps or seconds are for each side. */
   perSide?: boolean;
-  cues: [string, string];
+  /** How to set up, how to move, and what to watch for. Moves people add themselves have none. */
+  cues: string[];
   baseLb: number;
   stepLb: number;
   bw?: number;

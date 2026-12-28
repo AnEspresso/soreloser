@@ -13,6 +13,7 @@ const QUIET_MS = 3_000;
 /** Between two tries at the same version, in case the host still hands out the old page. */
 const RETRY_MS = 5 * 60_000;
 const TRIED_KEY = "soreloser-update";
+const SPOT_KEY = "soreloser-spot";
 
 export interface Moment {
   /** Changes can't be saved right now, so a reload would lose them. */
@@ -59,6 +60,28 @@ function readTried(): Tried | null {
   }
 }
 
+/** Scrolls back to where the page was before the reload, once it has grown long enough again. */
+function backToSpot(): void {
+  let hash = "";
+  let y = 0;
+  try {
+    const spot = JSON.parse(sessionStorage.getItem(SPOT_KEY) ?? "null") as { hash?: string; y?: number } | null;
+    sessionStorage.removeItem(SPOT_KEY);
+    hash = spot?.hash ?? "";
+    y = Number(spot?.y) || 0;
+  } catch {
+    return;
+  }
+  if (!y || hash !== window.location.hash) return;
+  const until = Date.now() + 3_000;
+  let touched = false;
+  for (const name of ["pointerdown", "wheel", "keydown"]) window.addEventListener(name, () => (touched = true), { once: true, passive: true });
+  const timer = window.setInterval(() => {
+    if (touched || Date.now() > until || window.location.hash !== hash) return window.clearInterval(timer);
+    if (Math.abs(window.scrollY - y) > 2 && document.documentElement.scrollHeight - window.innerHeight >= y - 2) window.scrollTo(0, y);
+  }, 50);
+}
+
 interface Options {
   /** What the app itself knows about the moment. */
   app: () => { unsaved: boolean; resting: boolean };
@@ -69,6 +92,7 @@ interface Options {
 
 export function keepUpToDate({ app, onSave, go = (address) => window.location.replace(address) }: Options): void {
   if (BUILD === "dev") return;
+  backToSpot();
   let waiting: string | null = null;
   let typed = false;
   let touchedAt = -Infinity;
@@ -92,6 +116,11 @@ export function keepUpToDate({ app, onSave, go = (address) => window.location.re
     } catch {
       // Without a note of the try, a host that keeps handing out the old page could reload forever.
       return;
+    }
+    try {
+      sessionStorage.setItem(SPOT_KEY, JSON.stringify({ hash: window.location.hash, y: window.scrollY }));
+    } catch {
+      /* only a convenience */
     }
     go(addressFor(waiting, window.location.href));
   };

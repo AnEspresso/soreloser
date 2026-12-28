@@ -6,6 +6,7 @@ import { avoidReason, lightReason, restrictionFor } from "@/lib/fitness/injuries
 import { useFitness } from "@/lib/fitness/store";
 import { KIT_LABEL, MUSCLE_LABEL } from "@/lib/fitness/types";
 import { PageHeader } from "./bits";
+import { HowTo } from "./how-to";
 import { MovePicture } from "./move-picture";
 import { Button, Card } from "./ui";
 
@@ -56,14 +57,8 @@ export function ExerciseView() {
         ))}
         {exercise.custom ? <span>Custom</span> : null}
       </div>
-      <MovePicture exercise={exercise} className="mt-4 w-full max-w-sm" />
-      <ol className="mt-4 space-y-2">
-        {exercise.cues.map((cue, index) => (
-          <li key={cue} className="text-sm text-muted">
-            {index + 1}. {cue}
-          </li>
-        ))}
-      </ol>
+      <MovePicture exercise={exercise} className="mt-4 max-w-md" />
+      <HowTo exercise={exercise} className="mt-4" />
       {blocked ? <p className="mt-4 text-sm text-warn">{blocked}</p> : null}
       {lighter ? <p className="mt-4 text-sm text-muted">{lighter}</p> : null}
       <div className="mt-6 grid grid-cols-2 gap-2">

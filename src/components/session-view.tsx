@@ -1,7 +1,7 @@
 import { Drawer } from "vaul";
 import { useNavigate } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { Check, Minus, Plus, Volume2, VolumeX } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Minus, Plus, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getExercise } from "@/lib/fitness/catalog";
 import {
@@ -26,6 +26,7 @@ import { KIT_LABEL, MUSCLE_LABEL } from "@/lib/fitness/types";
 import { cn } from "@/lib/utils";
 import { Confirm } from "./bits";
 import { BodyDetailsPrompt } from "./body-details";
+import { HowTo } from "./how-to";
 import { MovePicture } from "./move-picture";
 import { personName } from "./people";
 import { Button } from "./ui";
@@ -96,6 +97,19 @@ export function SessionView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.id]);
 
+  const strip = useRef<HTMLDivElement>(null);
+  const centered = useRef(false);
+  const chosen = active ? `${active.id} ${Math.min(index, active.entries.length - 1)} ${active.entries.map((item) => item.exerciseId).join()}` : "";
+  useEffect(() => {
+    const row = strip.current;
+    const pill = row?.querySelector<HTMLElement>("[aria-current]");
+    if (!row || !pill) return;
+    const left = pill.offsetLeft - (row.clientWidth - pill.offsetWidth) / 2;
+    const calm = !centered.current || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    row.scrollTo?.({ left, behavior: calm ? "auto" : "smooth" });
+    centered.current = true;
+  }, [chosen]);
+
   if (!profile) return null;
 
   if (!active && summary) {
@@ -154,7 +168,8 @@ export function SessionView() {
         </button>
       </header>
 
-      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
+      {/* The padding lets the first and the last one reach the middle too. */}
+      <div ref={strip} className="no-scrollbar relative mt-3 flex gap-2 overflow-x-auto px-[50%] pb-1">
         {active.entries.map((item, itemIndex) => {
           const name = getExercise(item.exerciseId)?.name ?? "Move";
           const done = item.sets.filter((set) => !set.warmup).every((set) => set.completed);
@@ -162,6 +177,7 @@ export function SessionView() {
             <button
               key={item.exerciseId}
               type="button"
+              aria-current={itemIndex === safeIndex ? "step" : undefined}
               onClick={() => setIndex(itemIndex)}
               className={cn(
                 "press h-11 shrink-0 rounded-full px-3 text-sm",
@@ -186,15 +202,8 @@ export function SessionView() {
             {safeIndex + 1} of {active.entries.length} · {entry.rehabFor ? `Rehab, ${entry.rehabFor.toLowerCase()}` : MUSCLE_LABEL[exercise.primary[0]!]} · {KIT_LABEL[exercise.kit]}
           </p>
           <h1 className="mt-1 text-3xl font-medium">{exercise.name}</h1>
-          <div className="mt-3 flex gap-3">
-            <MovePicture exercise={exercise} className="w-36" />
-            <ul className="space-y-1 text-sm text-muted">
-            {exercise.cues.map((cue) => (
-              <li key={cue}>{cue}</li>
-            ))}
-            {rehab?.tempo ? <li className="text-fg">{rehab.tempo}</li> : null}
-            </ul>
-          </div>
+          <MovePicture exercise={exercise} className="mt-3 max-w-md" />
+          <HowTo exercise={exercise} className="mt-3" />
           {rehab?.ownSide && sore ? (
             <p className="mt-3 text-sm text-muted">
               {sore} side first, then the other side the same way. The source only asks for the sore side.
@@ -209,36 +218,19 @@ export function SessionView() {
               , {rehab.source.org}.{rehab.ownDose ? " The source gives no count, so the sets and reps are this app's." : ""}
             </p>
           ) : null}
-          {rehab ? null : blocked ? (
-            <p className="mt-3 text-sm text-warn">Logged. Leave the rest if you need to. It stays out of the next sessions.</p>
-          ) : (
-            <button
-              type="button"
-              className="press mt-2 h-11 text-sm text-warn"
-              onClick={() =>
-                openInjuryLog({
-                  onset: "during",
-                  workoutId: active.id,
-                  exerciseId: exercise.id,
-                  region: hottestRegion(exercise),
-                })
-              }
-            >
-              This bothered me
-            </button>
-          )}
-          <div className="mt-3 flex gap-2 text-sm">
+          {!rehab && blocked ? <p className="mt-3 text-sm text-warn">Logged. Leave the rest if you need to. It stays out of the next sessions.</p> : null}
+          <div className="mt-2 -ml-2 flex text-sm">
             {rehab ? null : (
-              <button type="button" className="press h-11 px-3" onClick={() => setSwapOpen(true)}>
+              <button type="button" className="press h-11 px-2" onClick={() => setSwapOpen(true)}>
                 Swap
               </button>
             )}
-            <button type="button" className="press h-11 px-3 text-muted" onClick={() => addSet(entry.exerciseId)}>
+            <button type="button" className="press h-11 px-2 text-muted" onClick={() => addSet(entry.exerciseId)}>
               Add set
             </button>
             <button
               type="button"
-              className="press h-11 px-3 text-muted disabled:opacity-40"
+              className="press h-11 px-2 text-muted disabled:opacity-40"
               disabled={active.entries.length <= 1}
               onClick={() => {
                 removeExercise(entry.exerciseId);
@@ -247,12 +239,28 @@ export function SessionView() {
             >
               Remove
             </button>
+            {rehab || blocked ? null : (
+              <button
+                type="button"
+                className="press ml-auto h-11 text-warn"
+                onClick={() =>
+                  openInjuryLog({
+                    onset: "during",
+                    workoutId: active.id,
+                    exerciseId: exercise.id,
+                    region: hottestRegion(exercise),
+                  })
+                }
+              >
+                This bothered me
+              </button>
+            )}
           </div>
 
           {!rehab && entry.sets.some((set) => set.weightLb > 0) && !lastEntry(history, exercise.id) ? (
             <p className="mt-3 text-sm text-muted">First time here, so this weight is a guess. Change it if it feels wrong, and stop each set with 2 or 3 reps left.</p>
           ) : null}
-          <ol className="mt-5 space-y-2">
+          <ol className="mt-2 space-y-2">
             {entry.sets.map((set, setIndex) => {
               const workingIndex = entry.sets.slice(0, setIndex + 1).filter((item) => !item.warmup).length;
               const step = uiStep(exercise, profile.units);
@@ -337,36 +345,40 @@ export function SessionView() {
         </div>
       ) : null}
 
-      {remain != null ? (
-        <div className="fixed inset-x-0 bottom-24 z-30 px-4">
-          <div className="mx-auto flex max-w-5xl items-center justify-between rounded-2xl bg-accent px-4 py-3 text-accent-fg">
-            <div>
-              <p className="text-xs">{remain > 0 ? "Rest" : "Up"}</p>
-              <p className="text-2xl font-medium tabular-nums">{formatClock(remain)}</p>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => addRest(15)}>
-                +15s
-              </Button>
-              <Button variant="secondary" onClick={() => setRest(null)}>
-                Skip
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg">
+        {/* The rest timer takes the place of the words Previous and Next, so it never covers a set. */}
         <div className="mx-auto flex max-w-5xl gap-2 px-4 py-3 pb-safe">
-          <Button variant="secondary" className="flex-1" disabled={safeIndex <= 0} onClick={() => setIndex(Math.max(0, safeIndex - 1))}>
-            Previous
+          <Button
+            variant="secondary"
+            className={remain == null ? "flex-1" : "w-11 shrink-0 px-0"}
+            aria-label="Previous"
+            disabled={safeIndex <= 0}
+            onClick={() => setIndex(Math.max(0, safeIndex - 1))}
+          >
+            {remain == null ? "Previous" : <ChevronLeft className="mx-auto size-5" />}
           </Button>
+          {remain != null ? (
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-lg bg-accent pr-1 pl-3 text-accent-fg" role="timer" aria-label="Rest">
+              <p className="flex min-w-0 items-baseline gap-1.5">
+                <span className="text-xs">{remain > 0 ? "Rest" : "Up"}</span>
+                <span className="text-xl font-medium tabular-nums">{formatClock(remain)}</span>
+              </p>
+              <span className="flex shrink-0">
+                <button type="button" className="press h-11 px-2 text-sm font-medium" onClick={() => addRest(15)}>
+                  +15s
+                </button>
+                <button type="button" className="press h-11 px-2 text-sm font-medium" onClick={() => setRest(null)}>
+                  Skip
+                </button>
+              </span>
+            </div>
+          ) : null}
           {safeIndex < active.entries.length - 1 ? (
-            <Button className="flex-1" onClick={() => setIndex(safeIndex + 1)}>
-              Next
+            <Button className={remain == null ? "flex-1" : "w-11 shrink-0 px-0"} aria-label="Next" onClick={() => setIndex(safeIndex + 1)}>
+              {remain == null ? "Next" : <ChevronRight className="mx-auto size-5" />}
             </Button>
           ) : (
-            <Button className="flex-1" disabled={!logged} onClick={() => setEndOpen(true)}>
+            <Button className={remain == null ? "flex-1" : "shrink-0 px-3"} disabled={!logged} onClick={() => setEndOpen(true)}>
               Finish
             </Button>
           )}

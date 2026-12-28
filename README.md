@@ -13,7 +13,7 @@ A workout app that plans each strength session around what you have recovered fr
 - **Tracks the week.** Hard sets for each muscle, and easy and hard cardio minutes, each against a published target.
 - **Says when reps are for each side.** One-arm rows, split squats, most rehab moves and any custom move you mark that way.
 - **Updates itself.** A new version comes in within a minute or two of being published, and a workout under way stays where it was.
-- **Shows the movement.** 123 of 125 have a small animated drawing.
+- **Shows the movement.** Every move is animated from two sides, with the muscle at work in red, and explained in three short lines: set up, move, watch.
 
 ## Privacy
 
@@ -71,7 +71,8 @@ Rules worth keeping:
 
 - A photo or pasted workout is not saved until someone is picked.
 - Class minutes are never added to sets.
-- A move with no checked picture shows none. `rehab-forearm-turn` and `rehab-band-supination` have none, because a small drawing can't show the forearm turning clearly.
+- Look at a new drawing from both sides, at the start and the finish, before it goes out.
+- An explanation keeps everything needed to do the move safely. Shorten the words, not the content.
 - Anything a screen holds that isn't saved yet carries `data-draft`, so an update waits for it.
 - Storage keys stay as they are when the name changes, or saved logs disappear.
 

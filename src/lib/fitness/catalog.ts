@@ -14,7 +14,7 @@ type Row = {
   metric?: Metric;
   load?: LoadStyle;
   perSide?: boolean;
-  cues: [string, string];
+  cues: [setUp: string, move: string, watch: string];
   baseLb: number;
   stepLb?: number;
   bw?: number;
@@ -56,7 +56,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 185,
     bw: 1,
     aliases: ["squat"],
-    cues: ["Brace before you unrack, then keep that pressure.", "Knees track over the mid-foot as you sit between the hips."],
+    cues: [
+      "Bar across your upper back, not your neck. Feet shoulder width, toes slightly out.",
+      "Take a big breath and tighten your belly. Sit down between your hips until your thighs are about level, then stand.",
+      "Heels stay down. Knees point the same way as your toes.",
+    ],
   }),
   ex({
     id: "bb-front-squat",
@@ -71,7 +75,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 135,
     bw: 0.75,
     aliases: ["front squat"],
-    cues: ["Elbows stay high so the bar does not roll.", "Stay upright. The knees travel forward as needed."],
+    cues: [
+      "Bar on the front of your shoulders, elbows high, feet shoulder width.",
+      "Tighten your belly, sit straight down, then stand.",
+      "Keep your chest and elbows up so the bar can't roll. Knees may move past your toes.",
+    ],
   }),
   ex({
     id: "bb-deadlift",
@@ -85,7 +93,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 225,
     bw: 1.25,
     aliases: ["conventional"],
-    cues: ["Bar stays against the legs the whole way.", "Push the floor away. Don't yank the bar off the ground."],
+    cues: [
+      "Bar over the middle of your feet, touching your shins. Hands just outside your knees, back flat.",
+      "Tighten your belly. Push the floor away until you stand tall, then lower the same way.",
+      "Bar stays against your legs. Don't jerk it or round your back.",
+    ],
   }),
   ex({
     id: "bb-rdl",
@@ -98,7 +110,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 155,
     bw: 0.85,
     aliases: ["rdl"],
-    cues: ["Soft knees, then push the hips back.", "Stop when the hamstrings load, not when the back rounds."],
+    cues: [
+      "Stand holding the bar at your thighs, knees slightly bent.",
+      "Push your hips back and slide the bar down your legs. Stop when the backs of your thighs feel tight, then stand.",
+      "Knees stay slightly bent. Stop before your back rounds.",
+    ],
   }),
   ex({
     id: "bb-hip-thrust",
@@ -111,7 +127,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     baseLb: 185,
     bw: 1,
-    cues: ["Chin tucked, ribs down at the top.", "Pause when the hips are fully extended."],
+    cues: [
+      "Upper back on a bench, padded bar across your hips, feet flat.",
+      "Push through your heels until your body is level from shoulders to knees. Pause, squeeze, then lower.",
+      "Chin tucked, ribs down. Don't arch your lower back.",
+    ],
   }),
   ex({
     id: "bb-bench",
@@ -125,7 +145,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 135,
     bw: 0.75,
     aliases: ["bench"],
-    cues: ["Shoulder blades stay pinched into the bench.", "Bar path is a slight arc to the lower chest."],
+    cues: [
+      "Lie with your feet flat and shoulder blades squeezed together. Hands a little wider than your shoulders.",
+      "Lower the bar to your lower chest, then press up and slightly back over your shoulders.",
+      "Shoulder blades stay squeezed. Don't bounce the bar. Use a spotter or safety bars.",
+    ],
   }),
   ex({
     id: "bb-incline",
@@ -140,7 +164,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 115,
     bw: 0.6,
     aliases: ["incline"],
-    cues: ["Bench angle stays modest, about 30 degrees.", "Don't let the elbows flare past the wrists."],
+    cues: [
+      "Bench at about 30 degrees, feet flat, shoulder blades squeezed together.",
+      "Lower the bar to your upper chest, then press straight up.",
+      "Wrists stay above your elbows. Don't let your elbows point straight out.",
+    ],
   }),
   ex({
     id: "bb-ohp",
@@ -154,7 +182,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 85,
     bw: 0.5,
     aliases: ["ohp", "shoulder press", "military"],
-    cues: ["Ribs down and glutes tight before the press.", "Head comes through at the top. The bar does not loop forward."],
+    cues: [
+      "Bar at your collarbones, hands just outside your shoulders, feet hip width.",
+      "Squeeze your butt and belly. Press straight up, then move your head forward under the bar.",
+      "Ribs stay down. Bar goes straight up, not around your face.",
+    ],
   }),
   ex({
     id: "bb-row",
@@ -167,7 +199,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 135,
     bw: 0.7,
     aliases: ["barbell row"],
-    cues: ["Torso stays set. Don't stand up each rep.", "Pull toward the hip and pause at the ribs."],
+    cues: [
+      "Knees slightly bent, hips back, back flat, chest facing the floor. Bar hangs at arm's length.",
+      "Pull the bar to your lower ribs, pause, then lower slowly.",
+      "Your body stays still. Don't stand up to help.",
+    ],
   }),
   ex({
     id: "bb-curl",
@@ -176,7 +212,11 @@ export const CATALOG: Exercise[] = [
     primary: ["biceps"],
     kit: "barbell",
     baseLb: 65,
-    cues: ["Elbows stay under the shoulders.", "Lower until the arms are straight. No swing."],
+    cues: [
+      "Stand tall, palms forward, hands shoulder width.",
+      "Curl the bar to your shoulders, then lower until your arms are straight.",
+      "Elbows stay by your sides. Don't swing.",
+    ],
   }),
   ex({
     id: "bb-close-grip",
@@ -189,7 +229,11 @@ export const CATALOG: Exercise[] = [
     level: "intermediate",
     compound: true,
     baseLb: 115,
-    cues: ["Grip just inside shoulder width, not a pinch grip.", "Elbows tuck slightly and the bar still touches the lower chest."],
+    cues: [
+      "Lie on the bench, feet flat. Hands about shoulder width, not closer.",
+      "Lower the bar to your lower chest, then press up.",
+      "Elbows stay close to your sides. Use a spotter or safety bars.",
+    ],
   }),
   ex({
     id: "bb-calf",
@@ -198,7 +242,11 @@ export const CATALOG: Exercise[] = [
     primary: ["calves"],
     kit: "barbell",
     baseLb: 135,
-    cues: ["Pause at the top and at the stretch.", "Don't bounce out of the bottom."],
+    cues: [
+      "Bar across your upper back, feet hip width, knees straight.",
+      "Rise onto your toes and pause. Lower slowly until your calves stretch, and pause again.",
+      "Don't bounce.",
+    ],
   }),
   ex({
     id: "db-bench",
@@ -211,7 +259,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     load: "each",
     baseLb: 50,
-    cues: ["Lower until the upper arms are beside the chest.", "Press up and slightly in, without clanging the bells."],
+    cues: [
+      "Lie with your feet flat, shoulder blades squeezed together, weights above your chest.",
+      "Lower until your upper arms are level with your chest, then press up and slightly in.",
+      "Wrists stay above your elbows. Don't bang the weights together.",
+    ],
   }),
   ex({
     id: "db-incline",
@@ -225,7 +277,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     load: "each",
     baseLb: 40,
-    cues: ["Set the bench before you sit down.", "Keep the wrists stacked over the elbows."],
+    cues: [
+      "Set the bench to about 30 degrees first. Sit back, feet flat, weights at your upper chest.",
+      "Press up until your arms are straight, then lower slowly to your upper chest.",
+      "Wrists stay above your elbows. Shoulder blades stay on the bench.",
+    ],
   }),
   ex({
     id: "db-press",
@@ -239,7 +295,11 @@ export const CATALOG: Exercise[] = [
     load: "each",
     baseLb: 35,
     aliases: ["db ohp"],
-    cues: ["Back stays against the bench. Don't overarch.", "Press until the biceps are by the ears."],
+    cues: [
+      "Sit with your back against the bench, weights at shoulder height, palms forward.",
+      "Press up until your arms are by your ears, then lower to your shoulders.",
+      "Back stays on the bench. Don't arch it.",
+    ],
   }),
   ex({
     id: "db-row",
@@ -253,7 +313,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     load: "each",
     baseLb: 45,
-    cues: ["Brace the free hand and keep the hips square.", "Pull the elbow to the hip, not the shoulder to the ear."],
+    cues: [
+      "One hand and the same knee on the bench. Other foot on the floor, back flat.",
+      "Pull the weight to your hip, pause, then lower until your arm is straight.",
+      "Hips stay level. Pull with your elbow, and don't shrug.",
+    ],
   }),
   ex({
     id: "db-rdl",
@@ -266,7 +330,11 @@ export const CATALOG: Exercise[] = [
     load: "each",
     baseLb: 40,
     aliases: ["db rdl"],
-    cues: ["Bells stay close to the thighs.", "Hinge until you feel the hamstrings, then stand tall."],
+    cues: [
+      "Stand with a weight in front of each thigh, knees slightly bent.",
+      "Push your hips back and lower the weights close to your legs until the backs of your thighs feel tight. Then stand tall.",
+      "Knees stay slightly bent. Don't round your back.",
+    ],
   }),
   ex({
     id: "db-goblet",
@@ -278,7 +346,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     baseLb: 45,
     aliases: ["goblet"],
-    cues: ["Hold the bell at the chest, elbows down.", "Sit between the heels and keep the torso proud."],
+    cues: [
+      "Hold one weight upright against your chest, elbows down. Feet just wider than your hips.",
+      "Sit down between your heels, then stand.",
+      "Heels stay down, chest stays up.",
+    ],
   }),
   ex({
     id: "db-split",
@@ -294,7 +366,11 @@ export const CATALOG: Exercise[] = [
     load: "each",
     baseLb: 30,
     aliases: ["rear foot elevated", "split squat"],
-    cues: ["Front heel stays down.", "Torso leans slightly forward so the hip shares the work."],
+    cues: [
+      "Back foot on a bench, front foot a long step ahead. A weight in each hand.",
+      "Lower straight down until your front thigh is about level, then push up through your front heel.",
+      "Front heel stays down. Lean forward slightly.",
+    ],
   }),
   ex({
     id: "db-lunge",
@@ -307,7 +383,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     load: "each",
     baseLb: 25,
-    cues: ["Step long enough that the knee stays over the shoe.", "Push back through the front heel."],
+    cues: [
+      "Stand tall with a weight in each hand.",
+      "Take a long step forward and lower until your back knee is just off the floor. Push through your front heel to return.",
+      "Front knee stays over your foot.",
+    ],
   }),
   ex({
     id: "db-lateral",
@@ -319,7 +399,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 15,
     stepLb: 2.5,
     aliases: ["side raise"],
-    cues: ["Lead with the elbows and stop at shoulder height.", "Don't swing the torso to finish the rep."],
+    cues: [
+      "Stand with the weights at your sides, elbows slightly bent.",
+      "Lift your arms out to the sides, elbows leading, to shoulder height. Lower slowly.",
+      "Stop at shoulder height. Don't swing your body.",
+    ],
   }),
   ex({
     id: "db-rear-delt",
@@ -332,7 +416,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 12,
     stepLb: 2.5,
     aliases: ["reverse fly"],
-    cues: ["Hinge first so the chest faces the floor.", "Move the arms out, not up toward the ears."],
+    cues: [
+      "Bend at the hips until your chest faces the floor, back flat. Let the weights hang.",
+      "Lift your arms out to the sides, pause, then lower slowly.",
+      "Arms go out, not up toward your ears. Your body stays still.",
+    ],
   }),
   ex({
     id: "db-curl",
@@ -343,7 +431,11 @@ export const CATALOG: Exercise[] = [
     load: "each",
     baseLb: 25,
     stepLb: 2.5,
-    cues: ["Supinate as you curl.", "Lower slowly. The shoulder stays quiet."],
+    cues: [
+      "Stand with the weights at your sides.",
+      "Curl up, turning your palms to face your shoulders. Lower slowly until your arms are straight.",
+      "Elbows and shoulders stay still. Don't swing.",
+    ],
   }),
   ex({
     id: "db-hammer",
@@ -355,7 +447,11 @@ export const CATALOG: Exercise[] = [
     load: "each",
     baseLb: 25,
     stepLb: 2.5,
-    cues: ["Thumbs stay up the whole rep.", "Don't let the elbows drift forward."],
+    cues: [
+      "Stand with the weights at your sides, palms facing in, thumbs up.",
+      "Curl to your shoulders with your thumbs still up, then lower slowly.",
+      "Elbows stay by your sides.",
+    ],
   }),
   ex({
     id: "db-fly",
@@ -367,7 +463,11 @@ export const CATALOG: Exercise[] = [
     load: "each",
     baseLb: 20,
     stepLb: 2.5,
-    cues: ["Soft elbows, like hugging a barrel.", "Stop the stretch before the shoulder takes over."],
+    cues: [
+      "Lie on the bench, weights above your chest, palms facing in, elbows slightly bent.",
+      "Open your arms wide until your chest stretches, then close them like hugging a barrel.",
+      "Elbow bend stays the same. Stop before your shoulders feel it.",
+    ],
   }),
   ex({
     id: "db-tri-ext",
@@ -377,7 +477,11 @@ export const CATALOG: Exercise[] = [
     kit: "dumbbell",
     baseLb: 30,
     stepLb: 2.5,
-    cues: ["Upper arms stay beside the ears.", "Only the elbows bend."],
+    cues: [
+      "Stand holding one weight overhead with both hands.",
+      "Bend your elbows to lower it behind your head, then straighten your arms.",
+      "Upper arms stay by your ears. Only your elbows move.",
+    ],
   }),
   ex({
     id: "db-shrug",
@@ -387,7 +491,11 @@ export const CATALOG: Exercise[] = [
     kit: "dumbbell",
     load: "each",
     baseLb: 40,
-    cues: ["Shrug straight up. Don't roll the shoulders.", "Pause at the top for a beat."],
+    cues: [
+      "Stand tall with a weight in each hand, arms straight.",
+      "Lift your shoulders straight up toward your ears, pause, then lower.",
+      "Don't roll your shoulders or bend your elbows.",
+    ],
   }),
   ex({
     id: "cable-pulldown",
@@ -399,7 +507,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     baseLb: 90,
     aliases: ["pulldown"],
-    cues: ["Chest tall, pull the bar toward the upper chest.", "Don't lean back to drag the weight."],
+    cues: [
+      "Thighs under the pad, hands wider than your shoulders, chest up.",
+      "Pull the bar to your upper chest, then let it rise until your arms are straight.",
+      "Lead with your elbows. Don't lean back to pull.",
+    ],
   }),
   ex({
     id: "cable-row",
@@ -410,7 +522,11 @@ export const CATALOG: Exercise[] = [
     kit: "cable",
     compound: true,
     baseLb: 90,
-    cues: ["Sit tall and pull the handle to the ribs.", "Shoulders stay down as the elbows travel back."],
+    cues: [
+      "Sit tall, knees slightly bent, arms straight.",
+      "Pull the handle to your lower ribs, pause, then straighten your arms slowly.",
+      "Shoulders stay down. Don't rock back and forth.",
+    ],
   }),
   ex({
     id: "cable-face",
@@ -421,7 +537,11 @@ export const CATALOG: Exercise[] = [
     kit: "cable",
     baseLb: 40,
     aliases: ["facepull"],
-    cues: ["Pull the rope toward the forehead, hands outside.", "Finish with the knuckles back, not shrugged."],
+    cues: [
+      "Rope at face height, one end in each hand. Step back until your arms are straight.",
+      "Pull toward your forehead and spread the rope, so your hands end beside your ears. Return slowly.",
+      "Elbows high and wide. Don't shrug.",
+    ],
   }),
   ex({
     id: "cable-fly",
@@ -432,7 +552,11 @@ export const CATALOG: Exercise[] = [
     level: "intermediate",
     baseLb: 25,
     stepLb: 2.5,
-    cues: ["Slight elbow bend stays fixed.", "Squeeze at the center, then let the chest stretch."],
+    cues: [
+      "Stand between the cables, arms out, elbows slightly bent, one foot forward if that's steadier.",
+      "Bring your hands together in front of you, squeeze, then open until your chest stretches.",
+      "Elbow bend stays the same.",
+    ],
   }),
   ex({
     id: "cable-pushdown",
@@ -442,7 +566,11 @@ export const CATALOG: Exercise[] = [
     kit: "cable",
     baseLb: 50,
     aliases: ["pressdown"],
-    cues: ["Elbows pinned to the sides.", "Stop just short of locking hard."],
+    cues: [
+      "Stand close to the cable, elbows at your sides, hands at chest height.",
+      "Push down until your arms are almost straight, then return slowly.",
+      "Elbows stay at your sides. Don't snap them straight.",
+    ],
   }),
   ex({
     id: "cable-curl",
@@ -452,7 +580,11 @@ export const CATALOG: Exercise[] = [
     kit: "cable",
     baseLb: 40,
     stepLb: 2.5,
-    cues: ["Keep the upper arm still.", "The cable should stay loaded at the bottom."],
+    cues: [
+      "Stand facing the low cable, palms up, arms straight.",
+      "Curl to your shoulders, then lower slowly.",
+      "Upper arms stay still. Keep the cable tight at the bottom.",
+    ],
   }),
   ex({
     id: "cable-lateral",
@@ -464,7 +596,11 @@ export const CATALOG: Exercise[] = [
     level: "intermediate",
     baseLb: 15,
     stepLb: 2.5,
-    cues: ["Stand side-on and lift across the body.", "Stop at shoulder height."],
+    cues: [
+      "Stand sideways to the low cable. Hold the handle in the far hand, in front of your body.",
+      "Lift your arm out to the side to shoulder height, then lower slowly.",
+      "Stop at shoulder height. Don't lean.",
+    ],
   }),
   ex({
     id: "cable-pullover",
@@ -475,7 +611,11 @@ export const CATALOG: Exercise[] = [
     kit: "cable",
     level: "intermediate",
     baseLb: 40,
-    cues: ["Arms stay nearly straight.", "Drive the bar to the thighs with the lats, not the hands."],
+    cues: [
+      "Face the high cable and hold the bar, arms nearly straight. Lean forward slightly.",
+      "Pull the bar down to your thighs, then let it rise slowly.",
+      "Arms stay nearly straight. Pull with the sides of your back, not your hands.",
+    ],
   }),
   ex({
     id: "mach-legpress",
@@ -487,7 +627,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     baseLb: 180,
     stepLb: 10,
-    cues: ["Lower until the hips leave the pad slightly, not the low back.", "Don't lock the knees at the top."],
+    cues: [
+      "Back and hips flat on the pad, feet shoulder width on the plate.",
+      "Lower until your knees are bent about 90 degrees, then push through your heels.",
+      "Lower back stays on the pad. Don't lock your knees.",
+    ],
   }),
   ex({
     id: "mach-hack",
@@ -500,7 +644,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     baseLb: 140,
     stepLb: 10,
-    cues: ["Feet slightly forward so the knees travel comfortably.", "Keep the back on the pad."],
+    cues: [
+      "Back flat on the pad, shoulders under the supports, feet slightly forward.",
+      "Lower until your thighs are about level with the plate, then push up.",
+      "Back and heels stay down. Knees point the same way as your toes.",
+    ],
   }),
   ex({
     id: "mach-extension",
@@ -509,7 +657,11 @@ export const CATALOG: Exercise[] = [
     primary: ["quads"],
     kit: "machine",
     baseLb: 70,
-    cues: ["Pad sits on the lower shin.", "Squeeze at the top without throwing the weight."],
+    cues: [
+      "Sit back with your knees at the edge of the seat and the pad on your lower shins.",
+      "Straighten your knees, squeeze, then lower slowly.",
+      "Don't kick the weight up.",
+    ],
   }),
   ex({
     id: "mach-curl",
@@ -518,7 +670,11 @@ export const CATALOG: Exercise[] = [
     primary: ["hamstrings"],
     kit: "machine",
     baseLb: 70,
-    cues: ["Hips stay down on the pad.", "Curl until the hamstrings fully shorten."],
+    cues: [
+      "Lie face down, knees just past the edge, pad above your heels.",
+      "Bend your knees to bring your heels toward your butt. Pause, then lower slowly.",
+      "Hips stay down on the pad.",
+    ],
   }),
   ex({
     id: "mach-chest",
@@ -529,7 +685,11 @@ export const CATALOG: Exercise[] = [
     kit: "machine",
     compound: true,
     baseLb: 70,
-    cues: ["Shoulder blades back before the first rep.", "Press on a smooth path. Don't bounce the stack."],
+    cues: [
+      "Handles at mid-chest height, back on the pad, shoulder blades squeezed together.",
+      "Press until your arms are nearly straight, then return slowly.",
+      "Don't let the weights bounce.",
+    ],
   }),
   ex({
     id: "mach-shoulder",
@@ -540,7 +700,11 @@ export const CATALOG: Exercise[] = [
     kit: "machine",
     compound: true,
     baseLb: 50,
-    cues: ["Seat height puts the handles at shoulder level.", "Don't shrug as you press."],
+    cues: [
+      "Set the seat so the handles are at shoulder height. Back on the pad.",
+      "Press up until your arms are nearly straight, then lower slowly.",
+      "Don't shrug as you press.",
+    ],
   }),
   ex({
     id: "mach-pecdeck",
@@ -550,7 +714,11 @@ export const CATALOG: Exercise[] = [
     kit: "machine",
     baseLb: 60,
     aliases: ["chest fly machine"],
-    cues: ["Upper arms parallel to the floor.", "Squeeze the chest, then return under control."],
+    cues: [
+      "Back on the pad, upper arms level with the floor.",
+      "Bring your arms together in front of you, squeeze, then open slowly.",
+      "Stop opening when your chest stretches.",
+    ],
   }),
   ex({
     id: "mach-row",
@@ -561,7 +729,11 @@ export const CATALOG: Exercise[] = [
     kit: "machine",
     compound: true,
     baseLb: 80,
-    cues: ["Chest on the pad, pull the elbows back.", "Don't crane the neck to finish."],
+    cues: [
+      "Chest on the pad, arms straight.",
+      "Pull your elbows back, squeeze your shoulder blades, then return slowly.",
+      "Chest stays on the pad. Don't push your head forward.",
+    ],
   }),
   ex({
     id: "mach-calf",
@@ -570,7 +742,11 @@ export const CATALOG: Exercise[] = [
     primary: ["calves"],
     kit: "machine",
     baseLb: 70,
-    cues: ["Pause in the stretch.", "Full range beats extra plates."],
+    cues: [
+      "Pads across your thighs just above your knees, balls of your feet on the step.",
+      "Rise onto your toes, pause, then lower until your calves stretch and pause again.",
+      "Go all the way up and down before adding weight.",
+    ],
   }),
   ex({
     id: "mach-hip-abd",
@@ -580,7 +756,11 @@ export const CATALOG: Exercise[] = [
     kit: "machine",
     baseLb: 80,
     aliases: ["abduction"],
-    cues: ["Sit tall and push the knees out.", "Don't rock the torso."],
+    cues: [
+      "Sit tall with your knees against the pads.",
+      "Push your knees apart, pause, then return slowly.",
+      "Your body stays still. Don't rock.",
+    ],
   }),
   ex({
     id: "bw-pushup",
@@ -593,7 +773,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 5,
-    cues: ["Body stays in one line from head to heel.", "Chest travels to the floor between the hands."],
+    cues: [
+      "Hands just wider than your shoulders, body in a straight line from head to heels.",
+      "Lower your chest almost to the floor, then push up.",
+      "Hips don't sag or lift. Keep your belly tight.",
+    ],
   }),
   ex({
     id: "bw-dip",
@@ -607,7 +791,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 5,
-    cues: ["Shoulders stay down, away from the ears.", "Lean slightly if you want more chest, stay tall for more triceps."],
+    cues: [
+      "Hold yourself up on the bars, arms straight, shoulders down.",
+      "Lower until your upper arms are about level with the floor, then push up.",
+      "Keep your shoulders away from your ears. Lean forward for more chest, stay upright for more triceps.",
+    ],
   }),
   ex({
     id: "bw-pike",
@@ -621,7 +809,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 0,
-    cues: ["Hips high, head travels toward the floor.", "Don't collapse the lower back."],
+    cues: [
+      "Hands and feet on the floor, hips high, body like an upside-down V.",
+      "Bend your elbows to lower the top of your head toward the floor, then push back up.",
+      "Hips stay high. Don't let your lower back sag.",
+    ],
   }),
   ex({
     id: "bw-pullup",
@@ -636,7 +828,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 10,
     stepLb: 2.5,
     aliases: ["pull up"],
-    cues: ["Start from a dead hang.", "Pull the chest toward the bar, not just the chin over it."],
+    cues: [
+      "Hang from the bar, palms away, hands wider than your shoulders, arms straight.",
+      "Pull your chest toward the bar, then lower until your arms are straight.",
+      "Don't just reach with your chin. Don't swing.",
+    ],
   }),
   ex({
     id: "bw-chin",
@@ -650,7 +846,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 10,
     stepLb: 2.5,
-    cues: ["Palms face you, shoulders set down.", "Full hang between reps if you can own it."],
+    cues: [
+      "Hang from the bar, palms toward you, hands shoulder width, shoulders down.",
+      "Pull up until your chin is over the bar, then lower slowly.",
+      "Go all the way down each time if you can.",
+    ],
   }),
   ex({
     id: "bw-row",
@@ -664,7 +864,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 0,
-    cues: ["Body rigid, heels down.", "Pull the chest to the bar and lower with straight arms."],
+    cues: [
+      "Hang under a bar at waist height, heels down, body straight.",
+      "Pull your chest to the bar, then lower until your arms are straight.",
+      "Body stays straight. Hips don't sag.",
+    ],
   }),
   ex({
     id: "bw-plank",
@@ -676,7 +880,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 0,
-    cues: ["Ribs and pelvis stay stacked. Glutes lightly on.", "Breathe. The hips don't pike or sag."],
+    cues: [
+      "Forearms down, elbows under your shoulders, legs straight.",
+      "Hold your body in a straight line. Tighten your belly and gently squeeze your butt.",
+      "Keep breathing. Hips don't sag or lift.",
+    ],
   }),
   ex({
     id: "bw-deadbug",
@@ -688,7 +896,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 0,
-    cues: ["Low back stays gently on the floor.", "Reach long and move slowly."],
+    cues: [
+      "Lie on your back, arms up, knees bent above your hips.",
+      "Slowly lower one arm behind you and the opposite leg toward the floor. Return and switch sides.",
+      "Lower back stays gently on the floor.",
+    ],
   }),
   ex({
     id: "bw-legraise",
@@ -701,7 +913,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 0,
-    cues: ["Start from a still hang.", "Curl the pelvis, don't just swing the legs."],
+    cues: [
+      "Hang from a bar with straight arms. Stay still.",
+      "Lift your legs in front of you, tucking your hips under at the top. Lower slowly.",
+      "Don't swing. Bend your knees to make it easier.",
+    ],
   }),
   ex({
     id: "bw-bridge",
@@ -714,7 +930,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 5,
-    cues: ["Drive through the heels.", "Pause at the top with the ribs down."],
+    cues: [
+      "Lie on your back, knees bent, feet flat.",
+      "Push through your heels to lift your hips level with your knees. Pause, then lower.",
+      "Ribs stay down. Don't arch your back.",
+    ],
   }),
   ex({
     id: "bw-squat",
@@ -727,7 +947,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 0,
-    cues: ["Heels stay down.", "Depth you can own with a tall chest."],
+    cues: [
+      "Feet shoulder width, toes slightly out.",
+      "Sit back and down as low as you can control, then stand.",
+      "Heels stay down, chest stays up.",
+    ],
   }),
   ex({
     id: "bw-lunge",
@@ -741,7 +965,11 @@ export const CATALOG: Exercise[] = [
     load: "added",
     baseLb: 0,
     stepLb: 0,
-    cues: ["Step long, knee over the shoe.", "Stand all the way up between reps."],
+    cues: [
+      "Stand tall, feet hip width.",
+      "Take a long step forward and lower until your back knee is just off the floor. Stand all the way up.",
+      "Front knee stays over your foot.",
+    ],
   }),
   ex({
     id: "bw-nordic",
@@ -754,7 +982,11 @@ export const CATALOG: Exercise[] = [
     baseLb: 0,
     stepLb: 0,
     aliases: ["nordic"],
-    cues: ["Hips stay extended. Only the knees bend.", "Use your hands to catch the floor as needed."],
+    cues: [
+      "Kneel on something soft with your ankles held down.",
+      "Lean forward slowly from the knees as far as you can control. Catch yourself with your hands and push back up.",
+      "Hips stay straight. Only your knees bend.",
+    ],
   }),
   ex({
     id: "kb-swing",
@@ -766,7 +998,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     baseLb: 35,
     aliases: ["swing"],
-    cues: ["Hinge, don't squat the bell down.", "Snap the hips. The arms are along for the ride."],
+    cues: [
+      "Feet wider than your hips, weight on the floor just ahead. Hips back, back flat.",
+      "Swing it back between your legs, then snap your hips forward so it floats to chest height.",
+      "Bend at the hips, don't squat. Your arms only guide it.",
+    ],
   }),
   ex({
     id: "kb-goblet",
@@ -777,7 +1013,11 @@ export const CATALOG: Exercise[] = [
     kit: "kettlebell",
     compound: true,
     baseLb: 35,
-    cues: ["Hold the horns at the chest.", "Elbows inside the knees at the bottom."],
+    cues: [
+      "Hold the handle by its sides at your chest. Feet just wider than your hips.",
+      "Sit down until your elbows are inside your knees, then stand.",
+      "Heels stay down, chest stays up.",
+    ],
   }),
   ex({
     id: "kb-press",
@@ -791,7 +1031,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     load: "each",
     baseLb: 26,
-    cues: ["Wrist stays straight, bell resting on the forearm.", "Press from a braced torso. Don't lean away."],
+    cues: [
+      "Hold the weight at your shoulder, resting on your forearm. Belly tight.",
+      "Press straight up until your arm is by your ear, then lower slowly.",
+      "Wrist stays straight. Don't lean away.",
+    ],
   }),
   ex({
     id: "kb-row",
@@ -804,7 +1048,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     load: "each",
     baseLb: 35,
-    cues: ["Brace the free hand.", "Pull the elbow to the hip."],
+    cues: [
+      "One foot forward, hand resting on that knee, back flat. Weight in the other hand.",
+      "Pull the weight to your hip, then lower until your arm is straight.",
+      "Your body stays still. Don't twist.",
+    ],
   }),
   ex({
     id: "band-pullapart",
@@ -815,7 +1063,11 @@ export const CATALOG: Exercise[] = [
     kit: "band",
     baseLb: 0,
     stepLb: 0,
-    cues: ["Arms straight, pull the band to the chest.", "Don't shrug to finish."],
+    cues: [
+      "Hold the band in front of you at shoulder height, arms straight.",
+      "Pull your hands apart until the band touches your chest, then return slowly.",
+      "Arms stay straight. Don't shrug.",
+    ],
   }),
   ex({
     id: "band-row",
@@ -827,7 +1079,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     baseLb: 0,
     stepLb: 0,
-    cues: ["Anchor the band at chest height.", "Pull the elbows back and pause."],
+    cues: [
+      "Fix the band at chest height. Step back until it's tight, arms straight.",
+      "Pull your elbows back past your sides, pause, then return slowly.",
+      "Shoulders stay down. Don't lean back.",
+    ],
   }),
   ex({
     id: "band-squat",
@@ -839,7 +1095,11 @@ export const CATALOG: Exercise[] = [
     compound: true,
     baseLb: 0,
     stepLb: 0,
-    cues: ["Stand on the band and hold the ends at the shoulders.", "Sit down under control."],
+    cues: [
+      "Stand on the band, feet shoulder width, ends held at your shoulders.",
+      "Sit down slowly, then stand.",
+      "Heels stay down. Don't let the band pull you up or down fast.",
+    ],
   }),
 ];
 
@@ -896,7 +1156,7 @@ export function createCustom(input: {
     metric: "reps",
     load: input.kit === "dumbbell" || input.kit === "kettlebell" ? "each" : "total",
     perSide: input.perSide,
-    cues: ["Own the range you can repeat.", "Add load only after the reps are even across sets."],
+    cues: [],
     baseLb: 0,
     stepLb: 5,
     custom: true,

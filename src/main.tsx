@@ -5,6 +5,7 @@ import { STORE_KEY } from "./app";
 import { keepCopy } from "./lib/backup/copies";
 import { makeBackup } from "./lib/backup/file";
 import { browserStorage, useDevice } from "./lib/device";
+import { readySound } from "./lib/ding";
 import { useFitness } from "./lib/fitness/store";
 import { keepUpToDate } from "./lib/update";
 import { router } from "./router";
@@ -19,6 +20,7 @@ window.addEventListener("storage", (event) => {
   if (event.key === STORE_KEY) void useFitness.persist.rehydrate();
 });
 
+readySound();
 keepUpToDate({
   app: () => ({
     unsaved: useDevice.getState().saveFailed || !browserStorage(),

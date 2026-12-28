@@ -7,6 +7,7 @@ import { useFitness } from "@/lib/fitness/store";
 import { cn } from "@/lib/utils";
 import { Onboarding } from "./onboarding";
 import { CardioComposer } from "./cardio-composer";
+import { RestBell } from "./rest-bell";
 import { InjuryComposer } from "./injury-composer";
 
 const tabs = [
@@ -42,6 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
       <Notice />
+      <RestBell />
       <div className={cn("mx-auto w-full max-w-5xl px-4 pt-safe", showResume ? "pb-44" : immersive ? "pb-28" : "pb-28")}>
         <SaveTrouble />
         {children}

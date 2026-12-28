@@ -21,6 +21,7 @@ import {
 } from "@/lib/fitness/engine";
 import { hottestRegion } from "@/lib/fitness/injuries";
 import { isBlocked } from "@/lib/fitness/rehab";
+import { dingIn } from "@/lib/ding";
 import { useFitness } from "@/lib/fitness/store";
 import { KIT_LABEL, MUSCLE_LABEL } from "@/lib/fitness/types";
 import { cn } from "@/lib/utils";
@@ -70,24 +71,12 @@ export function SessionView() {
   const [endOpen, setEndOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const previousRemain = useRef<number | null>(null);
 
   useEffect(() => {
     if (!active?.startedAt && restUntil == null) return;
     const id = window.setInterval(() => setNow(Date.now()), 250);
     return () => window.clearInterval(id);
   }, [active?.startedAt, restUntil]);
-
-  useEffect(() => {
-    if (restUntil == null) {
-      previousRemain.current = null;
-      return;
-    }
-    const remain = restUntil - now;
-    if (previousRemain.current != null && previousRemain.current > 0 && remain <= 0) beep(muted);
-    previousRemain.current = remain;
-    if (remain < -2500) setRest(null);
-  }, [now, restUntil, muted, setRest]);
 
   useEffect(() => {
     if (!active) return;
@@ -163,7 +152,11 @@ export function SessionView() {
           {whose ? <span className="text-fg">{whose} · </span> : null}
           {active.startedAt ? formatClock(elapsed) : active.title}
         </p>
-        <button type="button" className="press grid size-11 place-items-center" aria-label={muted ? "Unmute timer" : "Mute timer"} onClick={() => setMuted(!muted)}>
+        <button type="button" className="press grid size-11 place-items-center" aria-label={muted ? "Unmute timer" : "Mute timer"} onClick={() => {
+            // Turning it on rings once, so you hear how loud it will be.
+            if (muted) dingIn(0);
+            setMuted(!muted);
+          }}>
           {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
         </button>
       </header>
@@ -536,21 +529,4 @@ function placeIn(workoutId: string): number | null {
   } catch {
     return null;
   }
-}
-
-function beep(muted: boolean) {
-  if (muted || typeof window === "undefined") return;
-  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctx) return;
-  const ctx = new Ctx();
-  const oscillator = ctx.createOscillator();
-  const gain = ctx.createGain();
-  oscillator.type = "sine";
-  oscillator.frequency.value = 740;
-  gain.gain.value = 0.04;
-  oscillator.connect(gain);
-  gain.connect(ctx.destination);
-  oscillator.start();
-  oscillator.stop(ctx.currentTime + 0.18);
-  oscillator.onended = () => void ctx.close();
 }

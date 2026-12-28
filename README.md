@@ -12,6 +12,7 @@ A workout app that plans each strength session around what you have recovered fr
 - **Plans legs around hard rides.** They wait a day or go lighter, the reason is shown, and one tap undoes it.
 - **Tracks the week.** Hard sets for each muscle, and easy and hard cardio minutes, each against a published target.
 - **Says when reps are for each side.** One-arm rows, split squats, most rehab moves and any custom move you mark that way.
+- **Rings when a rest is over,** over your music, while the app is on screen. The phone stays awake until then.
 - **Updates itself.** A new version comes in within a minute or two of being published, and a workout under way stays where it was.
 - **Shows the movement.** Every move is animated from two sides, with the muscle at work in red, and explained in three short lines: set up, move, watch.
 

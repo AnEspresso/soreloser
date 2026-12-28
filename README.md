@@ -11,6 +11,8 @@ A workout app that plans each strength session around what you have recovered fr
 - **Counts rides and classes.** Log one by hand, from a photo of a Peloton summary, or from Apple Health text. A brought-in workout is never saved until you say whose it was.
 - **Plans legs around hard rides.** They wait a day or go lighter, the reason is shown, and one tap undoes it.
 - **Tracks the week.** Hard sets for each muscle, and easy and hard cardio minutes, each against a published target.
+- **Says when reps are for each side.** One-arm rows, split squats, most rehab moves and any custom move you mark that way.
+- **Updates itself.** A new version comes in within a minute or two of being published, and a workout under way stays where it was.
 - **Shows the movement.** 123 of 125 have a small animated drawing.
 
 ## Privacy
@@ -45,6 +47,8 @@ npm run dev
 1. In the repository, open **Settings**, then **Pages**, and set the source to **GitHub Actions**.
 2. Push to `main`. The workflow in `.github/workflows/pages.yml` tests, builds and publishes.
 
+Phones that already have the app open pick the new version up by themselves. `src/lib/update.ts` compares the build with `version.json` when the app opens, when someone comes back to it, and once a minute. It waits while a rest timer runs, a sheet is open, the keyboard is up or something typed isn't saved, then reloads to the same screen.
+
 A repository named `soreloser` ends up at `https://<owner>.github.io/soreloser/`. The build uses relative addresses, so any other name works too.
 
 ## Where things are
@@ -58,6 +62,7 @@ A repository named `soreloser` ends up at `https://<owner>.github.io/soreloser/`
 | `src/lib/fitness/weekly.ts` | Weekly sets and their target |
 | `src/lib/fitness/injuries.ts`, `rehab.ts`, `rehab-moves.ts` | Injuries and rehab, with sources |
 | `src/lib/fitness/people.ts`, `store.ts` | Each person's log, and everything that changes it |
+| `src/lib/update.ts` | Moving onto a new version without losing anything |
 | `src/lib/backup` | Backup files and automatic copies |
 | `src/lib/photo` | Reading Peloton photos and Apple Health text |
 | `src/lib/moves` | The drawings, and the list of moves without one |
@@ -67,6 +72,7 @@ Rules worth keeping:
 - A photo or pasted workout is not saved until someone is picked.
 - Class minutes are never added to sets.
 - A move with no checked picture shows none. `rehab-forearm-turn` and `rehab-band-supination` have none, because a small drawing can't show the forearm turning clearly.
+- Anything a screen holds that isn't saved yet carries `data-draft`, so an update waits for it.
 - Storage keys stay as they are when the name changes, or saved logs disappear.
 
 ## Where the numbers come from
@@ -76,7 +82,7 @@ Rules worth keeping:
 - **Going up:** the American College of Sports Medicine's [2009 position stand](https://pubmed.ncbi.nlm.nih.gov/19204579/) suggests steps of 2 to 10 percent. Where the next weight is a bigger jump, reps go up first.
 - **Cardio minutes:** the [CDC's guidelines for adults](https://www.cdc.gov/physical-activity-basics/guidelines/adults.html), where a hard minute counts as two. The split between easy and hard is this app's own.
 - **Hard rides and legs:** Sporer and Wenger (2003) found leg strength still down 8 hours after hard cycling and back by 24, with bench press unaffected. The size of the lighter day, 10 percent less weight and one set fewer, is this app's own.
-- **Rehab:** each move links to its source in the app.
+- **Rehab:** each move links to its source in the app. Most sources only ask for the sore side, so doing the other side too is this app's own.
 
 It is not medical advice. Stop if something hurts, and see a professional if pain is severe or getting worse.
 

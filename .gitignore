@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.local
+*.tsbuildinfo
+.DS_Store
+.env*
+
+# Backups hold a whole training log, injuries included. They never belong in here.
+*backup*.json

@@ -43,26 +43,77 @@ function toCanvas(pixels: Pixels): HTMLCanvasElement {
   return canvas;
 }
 
-/** Reads photos on this device, one after another. Nothing is uploaded and nothing is kept. */
+/** Long enough to fetch the reader's files on a slow connection. */
+const STALLED = 60_000;
+
+const STAGES: Record<string, string> = {
+  "loading tesseract core": "loading its files",
+  "initializing tesseract": "starting up",
+  "loading language traineddata": "loading its word list",
+  "initializing api": "starting up",
+  "recognizing text": "reading",
+};
+
+/** Says what the reader was doing when it stopped, in words that fit on screen. */
+export class ReaderStopped extends Error {
+  readonly stage: string;
+  constructor(stage: string, cause?: unknown) {
+    super(`The photo reader stopped while ${stage}.`, { cause });
+    this.stage = stage;
+  }
+}
+
+/**
+ * Reads photos on this device, one after another. Nothing is uploaded and nothing is kept.
+ *
+ * tesseract.js says nothing when its core or its word list fails to load, and its promise then never settles.
+ * So everything here races against a clock that each sign of life winds back up.
+ */
 export async function readPhotos(files: File[], now: Date): Promise<Summary[]> {
-  const { createWorker, PSM } = await import("tesseract.js");
-  // Beside the page, wherever the page is: at the root of a site or under a path such as /soreloser/.
-  const here = (name: string) => new URL(`ocr/${name}`, document.baseURI).href;
-  const worker = await createWorker("eng", 1, {
-    workerPath: here("worker.min.js"),
-    corePath: here("tesseract-core-simd-lstm.wasm.js"),
-    langPath: here("").replace(/\/$/, ""),
-    workerBlobURL: false,
+  let stage = "loading its files";
+  let clock = 0;
+  let stop: (reason: ReaderStopped) => void = () => {};
+  const stopped = new Promise<never>((_, reject) => {
+    stop = reject;
   });
+  stopped.catch(() => {});
+  const alive = () => {
+    window.clearTimeout(clock);
+    clock = window.setTimeout(() => stop(new ReaderStopped(stage)), STALLED);
+  };
+  const inTime = <Value>(work: Promise<Value>) => Promise.race([work, stopped]);
+
+  alive();
+  let worker: Awaited<ReturnType<typeof import("tesseract.js").createWorker>> | undefined;
   try {
-    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE });
+    const { createWorker, PSM } = await inTime(import("tesseract.js"));
+    // Beside the page, wherever the page is: at the root of a site or under a path such as /soreloser/.
+    const here = (name: string) => new URL(`ocr/${name}`, document.baseURI).href;
+    worker = await inTime(
+      createWorker("eng", 1, {
+        workerPath: here("worker.min.js"),
+        corePath: here("tesseract-core-simd-lstm.wasm.js"),
+        langPath: here("").replace(/\/$/, ""),
+        workerBlobURL: false,
+        // The browser's own cache is enough. A second copy would take storage the log could need.
+        cacheMethod: "none",
+        logger: ({ status }) => {
+          stage = STAGES[status] ?? stage;
+          alive();
+        },
+        errorHandler: (cause) => stop(new ReaderStopped(stage, cause)),
+      }),
+    );
+    const ready = worker;
+    await inTime(ready.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE }));
     const out: Summary[] = [];
     for (const file of files) {
-      const pixels = await pixelsOf(file);
-      out.push(await readPhoto(pixels, async (line) => (await worker.recognize(toCanvas(line))).data.text, now));
+      const pixels = await inTime(pixelsOf(file));
+      out.push(await readPhoto(pixels, async (line) => (await inTime(ready.recognize(toCanvas(line)))).data.text, now));
     }
     return out;
   } finally {
-    await worker.terminate();
+    window.clearTimeout(clock);
+    void worker?.terminate();
   }
 }

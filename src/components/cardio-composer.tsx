@@ -165,8 +165,8 @@ function CardioForm({ editing }: { editing?: CardioLog }) {
             ? "One photo could not be read. Check the values below."
             : "Read from your photo. Check each value before you save.",
       );
-    } catch {
-      setMessage("The photo reader did not start. You can type the workout in.");
+    } catch (error) {
+      setMessage(`${error instanceof Error && "stage" in error ? error.message : "The photo reader did not start."} You can type the workout in, or try again.`);
     } finally {
       setReading(false);
     }

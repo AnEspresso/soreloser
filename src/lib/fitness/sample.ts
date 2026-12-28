@@ -37,6 +37,8 @@ export function sampleProfile(now: Date): Profile {
     ...preset("gym"),
     units: "lb",
     trainingDays: [1, 2, 4, 5],
+    sex: "male",
+    heightIn: 70,
     bodyWeightLb: 178,
     onboardedAt: now.toISOString(),
   };

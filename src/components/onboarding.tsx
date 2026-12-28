@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useCopies, useImport } from "./backup";
 import { DayPicker } from "./bits";
+import { BodyFields } from "./body-details";
 import { personName, useSwitch } from "./people";
 import { Button, Chip, TextInput } from "./ui";
 
@@ -67,9 +68,9 @@ export function Onboarding() {
     <div className="rise flex min-h-dvh flex-col pb-36">
       <p className="pt-8 text-sm text-muted">{APP_NAME}</p>
       <h1 className="mt-3 text-3xl font-medium">
-        {step === 0 ? (joining ? "Hi. What are you training for?" : "What are you training for?") : step === 1 ? "How does the week look?" : "What can you train with?"}
+        {step === 0 ? (joining ? "Hi. What are you training for?" : "What are you training for?") : step === 1 ? "A bit about you" : step === 2 ? "How does the week look?" : "What can you train with?"}
       </h1>
-      <p className="mt-2 text-sm text-muted">Step {step + 1} of 3. {joining ? `Your log stays apart from ${others.map(personName).join(" and ")}'s.` : "Your logs stay on this device. No subscription."}</p>
+      <p className="mt-2 text-sm text-muted">Step {step + 1} of 4. {joining ? `Your log stays apart from ${others.map(personName).join(" and ")}'s.` : "Your logs stay on this device. No subscription."}</p>
       {step === 0 && joining ? (
         <button
           type="button"
@@ -128,6 +129,30 @@ export function Onboarding() {
 
       {step === 1 ? (
         <div className="mt-6 space-y-6">
+          <p className="text-sm text-muted">
+            This only picks the weight for lifts you haven't logged yet. Leave anything blank and those start lighter.
+          </p>
+          <div>
+            <p className="mb-2 text-sm text-muted">Units</p>
+            <div className="grid grid-cols-2 gap-2">
+              {(["lb", "kg"] as const).map((units) => (
+                <Chip key={units} selected={draft.units === units} onClick={() => patch({ units })}>
+                  {units}
+                </Chip>
+              ))}
+            </div>
+          </div>
+          <BodyFields
+            key={draft.units}
+            value={{ sex: draft.sex, heightIn: draft.heightIn, bodyWeightLb: draft.bodyWeightLb }}
+            units={draft.units}
+            onChange={patch}
+          />
+        </div>
+      ) : null}
+
+      {step === 2 ? (
+        <div className="mt-6 space-y-6">
           <div>
             <p className="mb-2 text-sm text-muted">Days each week</p>
             <div className="grid grid-cols-5 gap-2">
@@ -184,7 +209,7 @@ export function Onboarding() {
         </div>
       ) : null}
 
-      {step === 2 ? (
+      {step === 3 ? (
         <div className="mt-6 space-y-6">
           <div className="grid grid-cols-2 gap-2">
             {(
@@ -242,16 +267,6 @@ export function Onboarding() {
               ))}
             </div>
           </div>
-          <div>
-            <p className="mb-2 text-sm text-muted">Units</p>
-            <div className="grid grid-cols-2 gap-2">
-              {(["lb", "kg"] as const).map((units) => (
-                <Chip key={units} selected={draft.units === units} onClick={() => patch({ units })}>
-                  {units}
-                </Chip>
-              ))}
-            </div>
-          </div>
         </div>
       ) : null}
 
@@ -263,17 +278,17 @@ export function Onboarding() {
                 Back
               </Button>
             ) : null}
-            {step < 2 ? (
+            {step < 3 ? (
               <Button className="flex-1" disabled={joining && !draft.name.trim()} onClick={() => setStep((value) => value + 1)}>
                 Continue
               </Button>
             ) : (
-              <Button className="flex-1" onClick={() => complete(draft)}>
+              <Button className="flex-1" onClick={() => complete({ ...draft, sex: draft.sex ?? "unsaid" })}>
                 Build my first session
               </Button>
             )}
           </div>
-          {step === 2 && !joining ? (
+          {step === 3 && !joining ? (
             <button type="button" className="press mt-3 h-11 w-full text-sm text-muted" onClick={() => loadSample()}>
               Or explore with eight weeks of sample training
             </button>

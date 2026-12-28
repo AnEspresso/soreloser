@@ -12,12 +12,14 @@ import {
   sessionsThisWeek,
 } from "@/lib/fitness/engine";
 import { activeInjuries, checkInTarget, injuryClause, injuryTitle, likelyCulprit, PHASE_LABEL } from "@/lib/fitness/injuries";
+import { LOADS } from "@/lib/fitness/loads";
 import { painWarning } from "@/lib/fitness/rehab";
 import { dayKey, formatMin } from "@/lib/fitness/schedule";
 import { useFitness } from "@/lib/fitness/store";
 import { MUSCLE_LABEL, MUSCLE_ORDER, WEEK_DISPLAY } from "@/lib/fitness/types";
 import { cn } from "@/lib/utils";
 import { BackupReminder } from "./backup";
+import { BodyDetailsPrompt } from "./body-details";
 import { Section, Stat } from "./bits";
 import { PeopleSwitch } from "./people";
 import { ScheduleCard } from "./schedule-panel";
@@ -44,8 +46,9 @@ export function Today() {
   const plan = useTrainingPlan();
 
   useEffect(() => {
-    // Plan when there's nothing planned, and again once the ride that changed the plan is a day old.
-    const stale = active?.status === "planned" && active.ride && new Date(active.ride.until) <= new Date();
+    // Plan when there's nothing planned, again once the ride that changed the plan is a day old, and again
+    // when the plan was made with an older way of setting first weights.
+    const stale = active?.status === "planned" && (active.loads !== LOADS || (active.ride && new Date(active.ride.until) <= new Date()));
     if (profile && (!active || stale)) planSession(false);
   }, [profile, active, planSession]);
 
@@ -93,6 +96,7 @@ export function Today() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
         <div>
+          <BodyDetailsPrompt />
           <BackupReminder />
           {followUp ? (
             <Card className="mb-4">

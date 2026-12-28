@@ -50,7 +50,7 @@ describe("two people on one phone", () => {
     store().saveCardio(ride());
     assert.equal(store().switchPerson(alex), true);
     assert.equal(store().profile!.name, "Alex");
-    assert.deepEqual([store().history.length, store().injuries.length, store().cardio.length, store().bodyLog.length], [0, 0, 0, 0]);
+    assert.deepEqual([store().history.length, store().injuries.length, store().cardio.length, store().bodyLog.length], [0, 0, 0, 1]);
     assert.notEqual(store().profile!.goal, "strength");
     finishOne();
     finishOne2();

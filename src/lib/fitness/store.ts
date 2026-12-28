@@ -5,9 +5,10 @@ import type { BackupPerson } from "../backup/file.ts";
 import { browserStorage, useDevice } from "../device.ts";
 import { getExercise, setCustomExercises } from "./catalog.ts";
 import { isCardio, type CardioLog } from "./cardio.ts";
-import { buildWorkout, detectPrs, makeEntry, roundWeight } from "./engine.ts";
+import { buildWorkout, detectPrs, lastEntry, makeEntry, roundWeight } from "./engine.ts";
 import { noticedAtFor, restrictionFor, type Injury, type InjurySeed } from "./injuries.ts";
 import { dropParked, emptyPerson, MAX_PEOPLE, pickPerson, readParked, writeParked, type Person, type PersonData } from "./people.ts";
+import { LOADS } from "./loads.ts";
 import { buildRehab } from "./rehab.ts";
 import { isLegLift } from "./rides.ts";
 import { buildSample, sampleProfile } from "./sample.ts";
@@ -50,6 +51,7 @@ interface FitnessState extends PersonData {
   clearSummary: () => void;
   repeatWorkout: (id: string) => void;
   logBody: (weightLb: number) => void;
+  saveBody: (body: BodyDetails) => void;
   addCustom: (exercise: Exercise) => void;
   removeCustom: (id: string) => boolean;
   loadSample: () => void;
@@ -90,6 +92,20 @@ function byStart(logs: CardioLog[]): CardioLog[] {
 function rename(people: Person[], id: string, name: string): Person[] {
   const next = { id, name: name.trim() };
   return people.some((person) => person.id === id) ? people.map((person) => (person.id === id ? next : person)) : [...people, next];
+}
+
+export type BodyDetails = Pick<Profile, "sex" | "heightIn" | "bodyWeightLb">;
+
+/** A new weight carries on to the sets still to come, so a weight that was wrong is only fixed once. */
+function patchSet(sets: SetPlan[], id: string, patch: Partial<SetPlan>): SetPlan[] {
+  const at = sets.findIndex((set) => set.id === id);
+  const old = sets[at];
+  if (!old) return sets;
+  return sets.map((set, index) => {
+    if (index === at) return { ...set, ...patch };
+    const follows = patch.weightLb !== undefined && index > at && !old.warmup && !set.warmup && !set.completed && set.weightLb === old.weightLb;
+    return follows ? { ...set, weightLb: patch.weightLb! } : set;
+  });
 }
 
 /** Closes whatever was open on screen, so it can't carry over to another person. */
@@ -190,7 +206,8 @@ export const useFitness = create<FitnessState>()(
       completeOnboarding: (profile) => {
         const next = { ...profile, name: profile.name.trim(), onboardedAt: new Date().toISOString() };
         const { personId, people } = get();
-        set({ ...emptyPerson(), ...closed, profile: next, active: buildWorkout(next, [], new Date(), 1), people: rename(people, personId, next.name) });
+        const bodyLog = next.bodyWeightLb ? [{ at: next.onboardedAt, weightLb: next.bodyWeightLb }] : [];
+        set({ ...emptyPerson(), ...closed, profile: next, bodyLog, active: buildWorkout(next, [], new Date(), 1), people: rename(people, personId, next.name) });
       },
       updateProfile: (patch) => {
         const current = get().profile;
@@ -231,9 +248,7 @@ export const useFitness = create<FitnessState>()(
           active: {
             ...active,
             entries: active.entries.map((entry) =>
-              entry.exerciseId === exerciseId
-                ? { ...entry, sets: entry.sets.map((item) => (item.id === setId ? { ...item, ...patch } : item)) }
-                : entry,
+              entry.exerciseId === exerciseId ? { ...entry, sets: patchSet(entry.sets, setId, patch) } : entry,
             ),
           },
         });
@@ -401,6 +416,7 @@ export const useFitness = create<FitnessState>()(
                 durationSec: undefined,
                 prs: [],
                 ride: undefined,
+                loads: LOADS,
                 reason: entries.length === lifts.length ? workout.reason : "Repeated without the movements your injury is sitting out.",
                 // Old rehab stays in the past. Today's injuries decide what to add now.
                 entries: [...buildRehab(injuries, profile.equipment), ...entries],
@@ -416,6 +432,26 @@ export const useFitness = create<FitnessState>()(
           bodyLog: [...get().bodyLog, entry],
           profile: { ...profile, bodyWeightLb: weightLb },
         });
+        useDevice.getState().noteChange();
+      },
+      saveBody: (body) => {
+        const current = get().profile;
+        if (!current) return;
+        const profile = { ...current, ...body };
+        const weighed = body.bodyWeightLb && body.bodyWeightLb !== current.bodyWeightLb;
+        set({ profile, ...(weighed ? { bodyLog: [...get().bodyLog, { at: new Date().toISOString(), weightLb: body.bodyWeightLb! }] } : {}) });
+        const { active, history, injuries } = get();
+        // Which lifts suit someone depends on their sex, so a plan nobody has started is made again.
+        if (active?.status === "planned" && profile.sex !== current.sex) set({ active: plan(get(), profile) });
+        // Any other session keeps its moves. Only first-time lifts with nothing ticked get the new weight.
+        else if (active) {
+          const entries = active.entries.map((entry) => {
+            const exercise = getExercise(entry.exerciseId);
+            if (!exercise || exercise.rehab || lastEntry(history, exercise.id) || entry.sets.some((set) => set.completed)) return entry;
+            return makeEntry(exercise, profile, history, active.deload, restrictionFor(exercise, injuries), entry.eased);
+          });
+          set({ active: { ...active, entries } });
+        }
         useDevice.getState().noteChange();
       },
       addCustom: (exercise) => set({ customExercises: [...get().customExercises, exercise] }),

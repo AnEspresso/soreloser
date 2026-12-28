@@ -1,3 +1,4 @@
+import { LOADS, starterWeight, suitsPerson } from "./loads.ts";
 import { addDays, addWeeks, format, startOfWeek } from "date-fns";
 import { CATALOG, getExercise } from "./catalog.ts";
 import { cardioFatigue, cardioEnd, type CardioLog } from "./cardio.ts";
@@ -362,17 +363,10 @@ export function loadCaption(exercise: Exercise): string | null {
   return null;
 }
 
-function starterWeight(exercise: Exercise, profile: Profile): number {
-  if (exercise.metric === "sec" || exercise.kit === "band" || exercise.stepLb === 0) return 0;
-  if (exercise.load === "added" && profile.level === "beginner") return 0;
-  let lb = exercise.baseLb;
-  if (profile.bodyWeightLb && exercise.bw) lb = profile.bodyWeightLb * exercise.bw;
-  const scale = profile.level === "beginner" ? 0.7 : profile.level === "advanced" ? 1.15 : 1;
-  return roundWeight(lb * scale, exercise.stepLb, profile.units);
-}
+export const isDone = (set: SetPlan) => set.completed && !set.warmup;
 
 /** The last time this was done at full weight, or the last time at all. */
-function lastEntry(history: Workout[], exerciseId: string): WorkoutEntry | undefined {
+export function lastEntry(history: Workout[], exerciseId: string): WorkoutEntry | undefined {
   let eased: WorkoutEntry | undefined;
   for (let i = history.length - 1; i >= 0; i--) {
     const entry = history[i]?.entries.find((item) => item.exerciseId === exerciseId);
@@ -383,6 +377,10 @@ function lastEntry(history: Workout[], exerciseId: string): WorkoutEntry | undef
   return eased;
 }
 
+/** The ACSM suggests going up 2 to 10% at a time. Where the next weight is a bigger jump, reps go up first. */
+const BIG_JUMP = 0.1;
+const EXTRA_REPS = 4;
+
 export function suggest(
   exercise: Exercise,
   profile: Profile,
@@ -392,7 +390,7 @@ export function suggest(
 ) {
   const rx = prescription(exercise, profile.goal, deload);
   const previous = lastEntry(history, exercise.id);
-  let weight = starterWeight(exercise, profile);
+  let weight = previous ? 0 : starterWeight(exercise, profile, history);
   let reps = rx.reps;
   if (previous) {
     const working = previous.sets.filter((set) => set.completed && !set.warmup);
@@ -414,8 +412,11 @@ export function suggest(
           reps = rx.reps;
         } else if (used <= 0) {
           reps = Math.min(20, target + 1);
+        } else if (exercise.stepLb > used * BIG_JUMP && worst < rx.reps + EXTRA_REPS && (effort == null || effort > 5)) {
+          reps = Math.min(rx.reps + EXTRA_REPS, target + 2);
         } else {
           weight = roundWeight(used + exercise.stepLb, exercise.stepLb, profile.units);
+          reps = Math.min(target, rx.reps);
         }
       } else if (!hit) {
         const miss = target - worst;
@@ -564,6 +565,7 @@ export function buildWorkout(
     const restriction = restrictionFor(exercise, injuries);
     if (restriction === "test") score += 40;
     if (restriction === "light") score -= 2;
+    if (!suitsPerson(exercise, profile, history)) score -= 30;
     if (!recent.has(exercise.id)) score += 5;
     if (previousIds.has(exercise.id)) score -= 7;
     if (exercise.level === profile.level) score += 1;
@@ -626,6 +628,7 @@ export function buildWorkout(
     createdAt: now.toISOString(),
     entries: [...rehab, ...entries],
     prs: [],
+    loads: LOADS,
     ...(ride && (waiting || eased)
       ? { ride: { logId: ride.id, until: rideClears(ride).toISOString(), effect: waiting ? ("moved" as const) : ("lighter" as const), ...(waiting ? { from: waiting } : {}) } }
       : {}),

@@ -132,8 +132,8 @@ export function ProgressView() {
         <Card>
           <p className="text-sm text-muted">
             {profile.bodyWeightLb
-              ? `Latest ${formatWeight(profile.bodyWeightLb, profile.units)} ${profile.units}. Used to scale the big lifts.`
-              : "Optional. It tightens the starting weights on squat, bench, deadlift, and press."}
+              ? `Latest ${formatWeight(profile.bodyWeightLb, profile.units)} ${profile.units}. Used for first weights and body-weight lifts.`
+              : "Optional. It helps pick the weight for lifts you haven't logged yet."}
           </p>
           {bodyPoints.length >= 2 && Lift ? <div className="mt-3"><Lift data={bodyPoints} /></div> : null}
           <form

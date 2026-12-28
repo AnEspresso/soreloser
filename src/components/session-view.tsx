@@ -11,6 +11,7 @@ import {
   formatVolume,
   formatWeight,
   fromDisplay,
+  lastEntry,
   loadCaption,
   plateBreakdown,
   plateLabel,
@@ -23,6 +24,7 @@ import { useFitness } from "@/lib/fitness/store";
 import { KIT_LABEL, MUSCLE_LABEL } from "@/lib/fitness/types";
 import { cn } from "@/lib/utils";
 import { Confirm } from "./bits";
+import { BodyDetailsPrompt } from "./body-details";
 import { MovePicture } from "./move-picture";
 import { personName } from "./people";
 import { Button } from "./ui";
@@ -165,6 +167,12 @@ export function SessionView() {
         })}
       </div>
 
+      {profile.sex ? null : (
+        <div className="mt-4">
+          <BodyDetailsPrompt />
+        </div>
+      )}
+
       {entry && exercise ? (
         <div className="mt-4">
           <p className="text-sm text-muted">
@@ -229,6 +237,9 @@ export function SessionView() {
             </button>
           </div>
 
+          {!rehab && entry.sets.some((set) => set.weightLb > 0) && !lastEntry(history, exercise.id) ? (
+            <p className="mt-3 text-sm text-muted">First time here, so this weight is a guess. Change it if it feels wrong, and stop each set with 2 or 3 reps left.</p>
+          ) : null}
           <ol className="mt-5 space-y-2">
             {entry.sets.map((set, setIndex) => {
               const workingIndex = entry.sets.slice(0, setIndex + 1).filter((item) => !item.warmup).length;

@@ -5,6 +5,7 @@ A workout app that plans each strength session around what you have recovered fr
 ## What it does
 
 - **Plans sessions** from your goal, days, equipment, recovery and recent loads, and logs them set by set.
+- **Starts at a sensible weight.** Sex, height, body weight and experience set the first weight for a lift, and from then on it goes by what you lifted.
 - **Works around injuries.** Hurt muscles and joints rest, and sourced rehab moves take their place as the pain allows.
 - **Keeps people apart.** Up to four people share a phone, each with their own plan, log, injuries and body weight.
 - **Counts rides and classes.** Log one by hand, from a photo of a Peloton summary, or from Apple Health text. A brought-in workout is never saved until you say whose it was.
@@ -18,7 +19,7 @@ Everything stays in the browser on the phone that logged it. Nothing is uploaded
 
 - Two phones do not sync. A backup file moves a log from one to the other.
 - Every GitHub Pages site under the same `name.github.io` address shares browser storage, so another page published there could read the log. Use a custom domain if that matters.
-- A backup file is plain text and includes injuries. Don't put one in this repository.
+- A backup file is plain text and includes body details and injuries. Don't put one in this repository.
 
 ## Backups
 
@@ -52,6 +53,7 @@ A repository named `soreloser` ends up at `https://<owner>.github.io/soreloser/`
 | --- | --- |
 | `src/app.ts` | The app's name and storage keys. The name is changed here and nowhere else in the code. |
 | `src/lib/fitness/engine.ts` | Planning, loads and recovery |
+| `src/lib/fitness/loads.ts` | First weights, from sex, height, body weight and what was lifted |
 | `src/lib/fitness/rides.ts` | Hard rides and leg days, cardio goal |
 | `src/lib/fitness/weekly.ts` | Weekly sets and their target |
 | `src/lib/fitness/injuries.ts`, `rehab.ts`, `rehab-moves.ts` | Injuries and rehab, with sources |
@@ -70,6 +72,8 @@ Rules worth keeping:
 ## Where the numbers come from
 
 - **Weekly sets:** the American College of Sports Medicine's 2026 position stand on resistance training ([open copy](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/)). Lifts count half for the muscles that only help, after Pelland and colleagues' work on training volume.
+- **First weights:** strength is scaled to body weight to the power of 0.67 ([Sports Medicine, 2002](https://rd.springer.com/article/10.2165/00007256-200232100-00002)). Women are taken as about 52 percent as strong as men in the upper body and 66 percent in the lower, from [a small 1993 study](https://pubmed.ncbi.nlm.nih.gov/8477683/) of 16 people. The base weights, the height cap and the 15 percent taken off a first try are this app's own.
+- **Going up:** the American College of Sports Medicine's [2009 position stand](https://pubmed.ncbi.nlm.nih.gov/19204579/) suggests steps of 2 to 10 percent. Where the next weight is a bigger jump, reps go up first.
 - **Cardio minutes:** the [CDC's guidelines for adults](https://www.cdc.gov/physical-activity-basics/guidelines/adults.html), where a hard minute counts as two. The split between easy and hard is this app's own.
 - **Hard rides and legs:** Sporer and Wenger (2003) found leg strength still down 8 hours after hard cycling and back by 24, with bench press unaffected. The size of the lighter day, 10 percent less weight and one set fewer, is this app's own.
 - **Rehab:** each move links to its source in the app.
@@ -78,7 +82,6 @@ It is not medical advice. Stop if something hurts, and see a professional if pai
 
 ## Not checked yet
 
-- How it looks and feels on a real phone.
 - The share sheet and home-screen install on an iPhone.
 - Photos of a bike's own screen, such as a Stryde's. Those numbers are typed in.
 

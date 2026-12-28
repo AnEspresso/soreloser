@@ -186,7 +186,7 @@ export function BackupSection() {
             Bring one in
           </Button>
         </div>
-        <p className="mt-3 text-sm text-faint">The file holds everyone on this phone, injuries included, and it isn't locked.</p>
+        <p className="mt-3 text-sm text-faint">The file holds everyone on this phone, body details and injuries included, and it isn't locked.</p>
         <p className="mt-4 mb-2 text-sm text-muted">Remind me when there's something new</p>
         <div className="grid grid-cols-3 gap-2">
           {REMIND.map(([days, label]) => (

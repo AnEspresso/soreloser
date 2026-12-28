@@ -21,12 +21,14 @@ import {
 } from "@/lib/fitness/types";
 import { BackupSection, EraseSection } from "./backup";
 import { Confirm, DayPicker, Section } from "./bits";
+import { BodyDetailsForm } from "./body-details";
 import { PeopleSwitch } from "./people";
 import { WorkHoursSection } from "./schedule-panel";
 import { Button, Card, Chip, TextInput } from "./ui";
 
 export function YouView() {
   const profile = useFitness((state) => state.profile);
+  const personId = useFitness((state) => state.personId);
   const updateProfile = useFitness((state) => state.updateProfile);
   const injuries = useFitness((state) => state.injuries);
   const openInjuryLog = useFitness((state) => state.openInjuryLog);
@@ -56,6 +58,11 @@ export function YouView() {
           aria-label="Name"
           onChange={(event) => updateProfile({ name: event.target.value })}
         />
+      </Section>
+
+      <Section title="Body">
+        <p className="mb-3 text-sm text-muted">Used only for the weight of a lift you haven't logged yet. After that, the app goes by what you lifted.</p>
+        <BodyDetailsForm key={`${personId}:${profile.sex}:${profile.heightIn}:${profile.bodyWeightLb}`} profile={profile} />
       </Section>
 
       <Section title="Goal">

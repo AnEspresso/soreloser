@@ -130,6 +130,8 @@ export interface Workout {
   durationSec?: number;
   entries: WorkoutEntry[];
   prs: PersonalRecord[];
+  /** Which way of setting first weights this plan used. */
+  loads?: number;
   /** Set when a hard ride changed this plan. */
   ride?: RideEffect;
 }
@@ -144,6 +146,8 @@ export interface RideEffect {
   from?: Focus;
 }
 
+export type Sex = "female" | "male" | "unsaid";
+
 export interface Profile {
   name: string;
   goal: Goal;
@@ -155,6 +159,9 @@ export interface Profile {
   gear: Gear[];
   units: Units;
   trainingDays: number[];
+  /** These three only set first weights. Missing means not asked yet, and "unsaid" means asked. */
+  sex?: Sex;
+  heightIn?: number;
   bodyWeightLb?: number;
   /** Weekly cardio minutes, with hard ones counted twice. Missing means 150. */
   cardioGoal?: number;

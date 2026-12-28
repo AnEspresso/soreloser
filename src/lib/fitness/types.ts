@@ -68,6 +68,8 @@ export interface Exercise {
   compound: boolean;
   metric: Metric;
   load: LoadStyle;
+  /** Done one side at a time, so the reps or seconds are for each side. */
+  perSide?: boolean;
   cues: [string, string];
   baseLb: number;
   stepLb: number;
@@ -87,6 +89,8 @@ export interface RehabInfo {
   source: { title: string; org: string; url: string };
   /** True where the source names the move but not the reps, so the sets and reps are this app's. */
   ownDose: boolean;
+  /** True where the source only asks for the sore side, so doing the other one too is this app's. */
+  ownSide: boolean;
   /** How much this move loads a joint or muscle, 0 to 3, keyed by injury site, so it can sit out for a second injury. */
   loads: Record<string, number>;
 }

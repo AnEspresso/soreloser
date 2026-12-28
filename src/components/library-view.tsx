@@ -25,6 +25,7 @@ export function LibraryView() {
   const [primary, setPrimary] = useState<Muscle>("chest");
   const [customKit, setCustomKit] = useState<Kit>("dumbbell");
   const [compound, setCompound] = useState(true);
+  const [perSide, setPerSide] = useState(false);
 
   const exercises = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -165,12 +166,17 @@ export function LibraryView() {
               Compound lift
               <input type="checkbox" checked={compound} onChange={(event) => setCompound(event.target.checked)} />
             </label>
+            <label className="mt-3 flex items-center justify-between text-sm">
+              One side at a time
+              <input type="checkbox" checked={perSide} onChange={(event) => setPerSide(event.target.checked)} />
+            </label>
             <Button
               className="mt-5 w-full"
               disabled={!name.trim()}
               onClick={() => {
-                addCustom(createCustom({ name, primary, kit: customKit, compound }));
+                addCustom(createCustom({ name, primary, kit: customKit, compound, perSide }));
                 setName("");
+                setPerSide(false);
                 setOpen(false);
               }}
             >

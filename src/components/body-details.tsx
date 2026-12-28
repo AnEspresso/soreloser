@@ -110,7 +110,7 @@ export function BodyDetailsForm({ profile, onSaved }: { profile: Profile; onSave
   const [draft, setDraft] = useState(() => pick(profile));
   const same = draft.sex === profile.sex && draft.heightIn === profile.heightIn && draft.bodyWeightLb === profile.bodyWeightLb;
   return (
-    <>
+    <div data-draft={same ? undefined : ""}>
       <BodyFields key={profile.units} value={draft} units={profile.units} onChange={setDraft} />
       <Button
         className="mt-4 w-full"
@@ -122,7 +122,7 @@ export function BodyDetailsForm({ profile, onSaved }: { profile: Profile; onSave
       >
         Save
       </Button>
-    </>
+    </div>
   );
 }
 

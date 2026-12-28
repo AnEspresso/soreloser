@@ -358,9 +358,20 @@ export function uiStep(exercise: Exercise, units: Units): number {
 }
 
 export function loadCaption(exercise: Exercise): string | null {
-  if (exercise.load === "each") return "each";
+  // A one-arm row or press uses a single weight, so "each hand" would be wrong there.
+  if (exercise.load === "each") return exercise.perSide && !isLegLift(exercise) ? null : "each hand";
   if (exercise.load === "added") return "added";
   return null;
+}
+
+/** What the number of a set counts: "reps", "sec", "reps each side" or "sec each side". */
+export function countLabel(exercise: Exercise): string {
+  return `${exercise.metric === "sec" ? "sec" : "reps"}${exercise.perSide ? " each side" : ""}`;
+}
+
+/** The same, for after a plain "3 × 10", where "reps" goes without saying. */
+export function countSuffix(exercise: Exercise | undefined): string {
+  return `${exercise?.metric === "sec" ? " sec" : ""}${exercise?.perSide ? " each side" : ""}`;
 }
 
 export const isDone = (set: SetPlan) => set.completed && !set.warmup;
@@ -638,8 +649,9 @@ export function buildWorkout(
 export function estimateMinutes(workout: Workout): number {
   let seconds = 0;
   for (const entry of workout.entries) {
+    const otherSide = getExercise(entry.exerciseId)?.perSide ? 35 : 0;
     entry.sets.forEach((set, index) => {
-      seconds += set.warmup ? 40 : 50;
+      seconds += (set.warmup ? 40 : 50) + otherSide;
       seconds += index < entry.sets.length - 1 ? set.restSec : 25;
     });
   }

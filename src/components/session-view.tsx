@@ -12,6 +12,7 @@ import {
   formatWeight,
   fromDisplay,
   lastEntry,
+  countLabel,
   loadCaption,
   plateBreakdown,
   plateLabel,
@@ -58,7 +59,12 @@ export function SessionView() {
   const whose = people.length > 1 ? personName(people.find((person) => person.id === personId)) : null;
 
   const summary = history.find((workout) => workout.id === summaryId);
-  const [index, setIndex] = useState(0);
+  const [index, setIndexOnly] = useState(0);
+  // Kept outside the page too, so a reload in the middle of a workout comes back to the same exercise.
+  const setIndex = (next: number) => {
+    setIndexOnly(next);
+    if (active) keepPlace(active.id, next);
+  };
   const [swapOpen, setSwapOpen] = useState(false);
   const [endOpen, setEndOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
@@ -85,7 +91,7 @@ export function SessionView() {
   useEffect(() => {
     if (!active) return;
     const firstOpen = active.entries.findIndex((entry) => entry.sets.some((set) => !set.warmup && !set.completed));
-    setIndex(firstOpen >= 0 ? firstOpen : 0);
+    setIndexOnly(placeIn(active.id) ?? (firstOpen >= 0 ? firstOpen : 0));
     // Only a different session moves the screen. A ticked set must not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.id]);
@@ -131,6 +137,7 @@ export function SessionView() {
   const options = exercise && !exercise.rehab ? alternatives(exercise, profile, active.entries.map((item) => item.exerciseId), injuries) : [];
   const blocked = exercise ? isBlocked(exercise, injuries) : false;
   const rehab = exercise?.rehab;
+  const sore = entry?.rehabFor?.match(/^(Left|Right) /)?.[1];
 
   return (
     <div className="rise pt-4">
@@ -188,6 +195,11 @@ export function SessionView() {
             {rehab?.tempo ? <li className="text-fg">{rehab.tempo}</li> : null}
             </ul>
           </div>
+          {rehab?.ownSide && sore ? (
+            <p className="mt-3 text-sm text-muted">
+              {sore} side first, then the other side the same way. The source only asks for the sore side.
+            </p>
+          ) : null}
           {rehab ? (
             <p className="mt-3 text-sm text-faint">
               It should not hurt. Stop if it does, and see a professional if pain is severe or getting worse. From{" "}
@@ -230,7 +242,7 @@ export function SessionView() {
               disabled={active.entries.length <= 1}
               onClick={() => {
                 removeExercise(entry.exerciseId);
-                setIndex((value) => Math.max(0, value - 1));
+                setIndex(Math.max(0, safeIndex - 1));
               }}
             >
               Remove
@@ -266,7 +278,7 @@ export function SessionView() {
                       />
                     )}
                     <Stepper
-                      label={exercise.metric === "sec" ? "Seconds" : "Reps"}
+                      label={`${exercise.metric === "sec" ? "Seconds" : "Reps"}${exercise.perSide ? ", each side" : ""}`}
                       value={String(set.reps)}
                       onStep={(direction) => updateSet(entry.exerciseId, set.id, { reps: Math.max(1, set.reps + direction) })}
                       onChange={(raw) => {
@@ -292,7 +304,7 @@ export function SessionView() {
                   <div className="mt-1 flex items-center justify-between pl-10 text-xs text-faint">
                     <span>
                       {rehab ? "" : `${profile.units}${caption ? ` ${caption}` : ""} · `}
-                      {exercise.metric === "sec" ? "sec" : "reps"}
+                      {countLabel(exercise)}
                     </span>
                     {plates ? (
                       <span className="tabular-nums">
@@ -346,11 +358,11 @@ export function SessionView() {
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95">
         <div className="mx-auto flex max-w-5xl gap-2 px-4 py-3 pb-safe">
-          <Button variant="secondary" className="flex-1" disabled={safeIndex <= 0} onClick={() => setIndex((value) => Math.max(0, value - 1))}>
+          <Button variant="secondary" className="flex-1" disabled={safeIndex <= 0} onClick={() => setIndex(Math.max(0, safeIndex - 1))}>
             Previous
           </Button>
           {safeIndex < active.entries.length - 1 ? (
-            <Button className="flex-1" onClick={() => setIndex((value) => value + 1)}>
+            <Button className="flex-1" onClick={() => setIndex(safeIndex + 1)}>
               Next
             </Button>
           ) : (
@@ -493,6 +505,25 @@ function Stepper({
       </button>
     </div>
   );
+}
+
+const PLACE_KEY = "soreloser-place";
+
+function keepPlace(workoutId: string, index: number) {
+  try {
+    sessionStorage.setItem(PLACE_KEY, JSON.stringify({ workoutId, index }));
+  } catch {
+    /* only a convenience */
+  }
+}
+
+function placeIn(workoutId: string): number | null {
+  try {
+    const place = JSON.parse(sessionStorage.getItem(PLACE_KEY) ?? "null") as { workoutId?: string; index?: number } | null;
+    return place?.workoutId === workoutId && Number.isInteger(place.index) && place.index! >= 0 ? place.index! : null;
+  } catch {
+    return null;
+  }
 }
 
 function beep(muted: boolean) {

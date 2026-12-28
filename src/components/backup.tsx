@@ -109,7 +109,7 @@ export function useImport() {
       ) : null}
       {found ? (
         <Card className="mt-3">
-          <h3 className="font-medium">Whose log is this?</h3>
+          <h3 className="font-medium" data-draft="">Whose log is this?</h3>
           {found.map((choice, index) => (
             <div key={index} className="mt-3">
               <p className="text-sm">

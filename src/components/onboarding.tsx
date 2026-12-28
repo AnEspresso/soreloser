@@ -62,10 +62,12 @@ export function Onboarding() {
     onboardedAt: new Date().toISOString(),
   }));
 
+  const [untouched] = useState(draft);
+
   const patch = (next: Partial<Profile>) => setDraft((current) => ({ ...current, ...next }));
 
   return (
-    <div className="rise flex min-h-dvh flex-col pb-36">
+    <div className="rise flex min-h-dvh flex-col pb-36" data-draft={step === 0 && draft === untouched ? undefined : ""}>
       <p className="pt-8 text-sm text-muted">{APP_NAME}</p>
       <h1 className="mt-3 text-3xl font-medium">
         {step === 0 ? (joining ? "Hi. What are you training for?" : "What are you training for?") : step === 1 ? "A bit about you" : step === 2 ? "How does the week look?" : "What can you train with?"}

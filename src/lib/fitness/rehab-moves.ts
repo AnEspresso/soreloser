@@ -4,7 +4,8 @@ import type { Exercise, Kit, Muscle, RehabInfo } from "./types.ts";
  * Rehab moves and where each one comes from. The move, the hold and the rep range follow the source.
  * Gaps are filled the same way everywhere: a range such as 8 to 12 starts at 10 or below, and where a
  * source gives reps but no sets, this uses 2 sets. Where the source names the move but gives no reps,
- * ownDose is true and the app says so. Nothing here is a diagnosis or a prescription.
+ * ownDose is true and the app says so. perSide marks moves done one side at a time. Most sources only ask
+ * for the sore side, so the other side is this app's own, except where perSide is "source". Nothing here is a diagnosis or a prescription.
  */
 export const REHAB_SOURCES = {
   aaosKnee: {
@@ -114,6 +115,7 @@ interface Row {
   sets: number;
   reps: number;
   sec?: boolean;
+  perSide?: true | "source";
   tempo?: string;
   rest?: number;
   cues: [string, string];
@@ -135,6 +137,7 @@ function move(row: Row): Exercise {
     compound: false,
     metric: row.sec ? "sec" : "reps",
     load: "added",
+    perSide: row.perSide != null,
     cues: row.cues,
     baseLb: 0,
     stepLb: 0,
@@ -145,6 +148,7 @@ function move(row: Row): Exercise {
       restSec: row.rest ?? 30,
       source: REHAB_SOURCES[row.source],
       ownDose: row.ownDose ?? false,
+      ownSide: row.perSide === true,
       loads: row.loads ?? {},
     },
   };
@@ -155,6 +159,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "quad-set",
     name: "Quad set",
+    perSide: true,
     muscle: "quads",
     sets: 2,
     reps: 10,
@@ -167,6 +172,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "slr",
     name: "Straight-leg raise",
+    perSide: true,
     muscle: "quads",
     sets: 3,
     reps: 10,
@@ -190,6 +196,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "leg-extension",
     name: "Seated knee straighten",
+    perSide: true,
     muscle: "quads",
     sets: 3,
     reps: 10,
@@ -201,6 +208,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "hip-abduction",
     name: "Side-lying leg raise",
+    perSide: true,
     muscle: "glutes",
     sets: 2,
     reps: 10,
@@ -212,6 +220,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "hip-adduction",
     name: "Side-lying inner-thigh raise",
+    perSide: true,
     muscle: "glutes",
     sets: 2,
     reps: 8,
@@ -223,6 +232,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "clamshell",
     name: "Clamshell",
+    perSide: true,
     muscle: "glutes",
     sets: 1,
     reps: 10,
@@ -234,6 +244,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "prone-hip-extension",
     name: "Face-down leg lift",
+    perSide: true,
     muscle: "glutes",
     sets: 2,
     reps: 8,
@@ -257,6 +268,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "hip-rotator-stretch",
     name: "Seated hip stretch",
+    perSide: true,
     muscle: "glutes",
     sets: 2,
     reps: 20,
@@ -280,6 +292,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "single-bridge",
     name: "Single-leg bridge",
+    perSide: true,
     muscle: "glutes",
     sets: 2,
     reps: 8,
@@ -292,6 +305,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "balance",
     name: "Single-leg balance",
+    perSide: true,
     muscle: "calves",
     sets: 3,
     reps: 30,
@@ -305,6 +319,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "hamstring-set",
     name: "Heel dig",
+    perSide: true,
     muscle: "hamstrings",
     sets: 2,
     reps: 8,
@@ -316,6 +331,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "prone-curl",
     name: "Face-down leg curl",
+    perSide: true,
     muscle: "hamstrings",
     sets: 2,
     reps: 8,
@@ -327,6 +343,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "standing-hip-extension",
     name: "Standing leg kickback",
+    perSide: true,
     muscle: "hamstrings",
     sets: 2,
     reps: 8,
@@ -352,6 +369,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "ankle-pump",
     name: "Ankle pump",
+    perSide: true,
     muscle: "calves",
     sets: 1,
     reps: 10,
@@ -408,6 +426,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "ankle-alphabet",
     name: "Ankle alphabet",
+    perSide: true,
     muscle: "calves",
     sets: 2,
     reps: 1,
@@ -419,6 +438,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "towel-curl",
     name: "Towel curl",
+    perSide: true,
     muscle: "calves",
     sets: 1,
     reps: 20,
@@ -429,6 +449,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "band-ankle",
     name: "Band ankle push and pull",
+    perSide: true,
     muscle: "calves",
     kit: "band",
     sets: 3,
@@ -454,6 +475,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "short-copenhagen",
     name: "Short Copenhagen side plank",
+    perSide: true,
     muscle: "core",
     sets: 2,
     reps: 5,
@@ -491,10 +513,11 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "bird-dog",
     name: "Bird dog",
+    perSide: "source",
     muscle: "core",
     sets: 1,
     reps: 5,
-    tempo: "Hold 15 seconds each side",
+    tempo: "Hold 15 seconds each",
     cues: ["On hands and knees, reach one arm and the opposite leg.", "Back flat, belly tight. Shorten the hold if the back sags."],
     source: "aaosSpine",
     loads: { "low-back": 1, abs: 1, shoulder: 1, wrist: 2, glute: 1, delt: 1 },
@@ -502,10 +525,11 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "side-plank",
     name: "Side plank from the knees",
+    perSide: "source",
     muscle: "core",
     sets: 1,
     reps: 5,
-    tempo: "Hold 15 seconds each side",
+    tempo: "Hold 15 seconds each",
     cues: ["Elbow under the shoulder, knees bent and down.", "Lift the hips and keep the neck in line."],
     source: "aaosSpine",
     loads: { abs: 2, shoulder: 2, delt: 2, "low-back": 1 },
@@ -526,6 +550,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "pendulum",
     name: "Pendulum",
+    perSide: true,
     muscle: "shoulders",
     sets: 2,
     reps: 10,
@@ -547,6 +572,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "band-er",
     name: "Band external rotation",
+    perSide: true,
     muscle: "shoulders",
     kit: "band",
     sets: 3,
@@ -558,6 +584,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "side-er",
     name: "Side-lying external rotation",
+    perSide: true,
     muscle: "shoulders",
     sets: 2,
     reps: 10,
@@ -569,6 +596,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "band-ir",
     name: "Band internal rotation",
+    perSide: true,
     muscle: "shoulders",
     kit: "band",
     sets: 3,
@@ -591,6 +619,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "prone-raise",
     name: "Face-down arm raise",
+    perSide: true,
     muscle: "back",
     sets: 3,
     reps: 8,
@@ -639,10 +668,11 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "neck-turn",
     name: "Neck turn",
+    perSide: "source",
     muscle: "traps",
     sets: 1,
     reps: 5,
-    tempo: "Hold 5 seconds each side",
+    tempo: "Hold 5 seconds each",
     cues: ["Sit with relaxed shoulders and look over each shoulder in turn.", "If it is uncomfortable, start lying down. Stop if you feel dizzy."],
     source: "kingsNeck",
     loads: { trap: 1 },
@@ -685,6 +715,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "elbow-bend",
     name: "Easy elbow bend",
+    perSide: true,
     muscle: "biceps",
     sets: 2,
     reps: 4,
@@ -696,6 +727,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "band-curl",
     name: "Band curl",
+    perSide: true,
     muscle: "biceps",
     kit: "band",
     sets: 2,
@@ -708,6 +740,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "band-supination",
     name: "Band forearm turn-out",
+    perSide: true,
     muscle: "biceps",
     kit: "band",
     sets: 2,
@@ -720,6 +753,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "light-curl",
     name: "Very light curl",
+    perSide: true,
     muscle: "biceps",
     sets: 3,
     reps: 8,
@@ -754,6 +788,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "wrist-ext-stretch",
     name: "Palm-side forearm stretch",
+    perSide: true,
     muscle: "biceps",
     sets: 1,
     reps: 5,
@@ -765,6 +800,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "wrist-flex-stretch",
     name: "Back-of-hand forearm stretch",
+    perSide: true,
     muscle: "biceps",
     sets: 1,
     reps: 5,
@@ -776,6 +812,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "wrist-raise",
     name: "Palm-down wrist raise",
+    perSide: true,
     muscle: "biceps",
     sets: 1,
     reps: 30,
@@ -787,6 +824,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "wrist-curl",
     name: "Palm-up wrist raise",
+    perSide: true,
     muscle: "biceps",
     sets: 1,
     reps: 30,
@@ -798,6 +836,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "forearm-turn",
     name: "Forearm turn",
+    perSide: true,
     muscle: "biceps",
     sets: 1,
     reps: 30,
@@ -808,6 +847,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "ball-squeeze",
     name: "Soft ball squeeze",
+    perSide: true,
     muscle: "biceps",
     sets: 1,
     reps: 10,
@@ -818,6 +858,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "band-wrist-ext",
     name: "Band wrist raise, palm down",
+    perSide: true,
     muscle: "biceps",
     kit: "band",
     sets: 2,
@@ -830,6 +871,7 @@ export const REHAB_MOVES: Exercise[] = [
   move({
     id: "band-wrist-flex",
     name: "Band wrist raise, palm up",
+    perSide: true,
     muscle: "biceps",
     kit: "band",
     sets: 2,

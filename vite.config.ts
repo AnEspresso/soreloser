@@ -19,6 +19,20 @@ const manifest = JSON.stringify({
   ],
 });
 
+/** Which build this is. The page asks for version.json now and then, and moves over when the two differ. */
+const BUILD = (process.env.GITHUB_SHA ?? `local-${Date.now()}`).slice(0, 20);
+
+function version(): Plugin {
+  return {
+    name: "version",
+    apply: "build",
+    config: () => ({ define: { __BUILD__: JSON.stringify(BUILD) } }),
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ build: BUILD }) });
+    },
+  };
+}
+
 /** Puts the app's name in the page and in the home-screen manifest, so it lives in one place. */
 function appName(): Plugin {
   return {
@@ -43,5 +57,5 @@ export default defineConfig({
   // The licenses of everything bundled go out with the site.
   build: { license: { fileName: "licenses.md" } },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  plugins: [appName(), tailwindcss(), react()],
+  plugins: [appName(), version(), tailwindcss(), react()],
 });

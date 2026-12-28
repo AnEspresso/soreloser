@@ -13,6 +13,7 @@ type Row = {
   compound?: boolean;
   metric?: Metric;
   load?: LoadStyle;
+  perSide?: boolean;
   cues: [string, string];
   baseLb: number;
   stepLb?: number;
@@ -33,6 +34,7 @@ function ex(row: Row): Exercise {
     compound: row.compound ?? false,
     metric: row.metric ?? "reps",
     load: row.load ?? "total",
+    perSide: row.perSide,
     cues: row.cues,
     baseLb: row.baseLb,
     stepLb: row.stepLb ?? 5,
@@ -242,6 +244,7 @@ export const CATALOG: Exercise[] = [
   ex({
     id: "db-row",
     name: "One-arm dumbbell row",
+    perSide: true,
     pattern: "hpull",
     primary: ["back"],
     secondary: ["biceps"],
@@ -280,6 +283,7 @@ export const CATALOG: Exercise[] = [
   ex({
     id: "db-split",
     name: "Bulgarian split squat",
+    perSide: true,
     pattern: "lunge",
     primary: ["quads"],
     secondary: ["glutes"],
@@ -295,6 +299,7 @@ export const CATALOG: Exercise[] = [
   ex({
     id: "db-lunge",
     name: "Dumbbell lunge",
+    perSide: true,
     pattern: "lunge",
     primary: ["quads"],
     secondary: ["glutes"],
@@ -452,6 +457,7 @@ export const CATALOG: Exercise[] = [
   ex({
     id: "cable-lateral",
     name: "Cable lateral raise",
+    perSide: true,
     pattern: "iso",
     primary: ["shoulders"],
     kit: "cable",
@@ -675,6 +681,7 @@ export const CATALOG: Exercise[] = [
   ex({
     id: "bw-deadbug",
     name: "Dead bug",
+    perSide: true,
     pattern: "core",
     primary: ["core"],
     kit: "bodyweight",
@@ -725,6 +732,7 @@ export const CATALOG: Exercise[] = [
   ex({
     id: "bw-lunge",
     name: "Bodyweight lunge",
+    perSide: true,
     pattern: "lunge",
     primary: ["quads"],
     secondary: ["glutes"],
@@ -774,6 +782,7 @@ export const CATALOG: Exercise[] = [
   ex({
     id: "kb-press",
     name: "Kettlebell press",
+    perSide: true,
     pattern: "vpush",
     primary: ["shoulders"],
     secondary: ["triceps"],
@@ -787,6 +796,7 @@ export const CATALOG: Exercise[] = [
   ex({
     id: "kb-row",
     name: "Kettlebell row",
+    perSide: true,
     pattern: "hpull",
     primary: ["back"],
     secondary: ["biceps"],
@@ -855,6 +865,7 @@ export function createCustom(input: {
   primary: Muscle;
   kit: Kit;
   compound: boolean;
+  perSide?: boolean;
 }): Exercise {
   const pattern: Pattern = input.compound
     ? input.primary === "quads"
@@ -884,6 +895,7 @@ export function createCustom(input: {
     compound: input.compound,
     metric: "reps",
     load: input.kit === "dumbbell" || input.kit === "kettlebell" ? "each" : "total",
+    perSide: input.perSide,
     cues: ["Own the range you can repeat.", "Add load only after the reps are even across sets."],
     baseLb: 0,
     stepLb: 5,

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { cardioDetails, cardioThisWeek, cardioTitle } from "@/lib/fitness/cardio";
 import { getExercise } from "@/lib/fitness/catalog";
 import {
+  countSuffix,
   estimateMinutes,
   freshnessMap,
   freshnessNote,
@@ -198,7 +199,7 @@ export function Today() {
                         <p className="truncate font-medium">{exercise?.name ?? "Movement"}</p>
                         <p className="text-sm text-muted">
                           {entry.rehabFor ? `Rehab, ${entry.rehabFor.toLowerCase()}` : exercise ? MUSCLE_LABEL[exercise.primary[0]!] : ""} · {working.length} × {entry.targetReps}
-                          {exercise?.metric === "sec" ? " sec" : ""}
+                          {countSuffix(exercise)}
                         </p>
                       </div>
                       <span className="text-sm text-faint tabular-nums">{index + 1}</span>

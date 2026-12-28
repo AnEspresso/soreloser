@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { format, formatDistanceToNow } from "date-fns";
 import { cardioDetails, cardioTitle, type CardioLog } from "@/lib/fitness/cardio";
 import { getExercise } from "@/lib/fitness/catalog";
-import { formatDuration, formatVolume, formatWeight, workoutVolumeLb } from "@/lib/fitness/engine";
+import { countLabel, countSuffix, formatDuration, formatVolume, formatWeight, workoutVolumeLb } from "@/lib/fitness/engine";
 import { useFitness } from "@/lib/fitness/store";
 import { PageHeader } from "./bits";
 import type { Workout } from "@/lib/fitness/types";
@@ -110,7 +110,7 @@ export function HistoryDetail() {
                 {entry.sets.map((set) => (
                   <li key={set.id} className={set.completed ? "text-fg" : "text-faint"}>
                     {set.warmup ? "Warm-up" : "Set"} · {entry.rehabFor ? "" : `${formatWeight(set.weightLb, profile.units)} ${profile.units} × `}{set.reps}
-                    {exercise?.metric === "sec" ? " sec" : entry.rehabFor ? " reps" : ""}
+                    {entry.rehabFor && exercise ? ` ${countLabel(exercise)}` : countSuffix(exercise)}
                     {set.rpe ? ` · effort ${set.rpe}` : ""}
                     {set.completed ? "" : " · skipped"}
                   </li>

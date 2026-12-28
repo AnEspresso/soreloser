@@ -110,6 +110,7 @@ export function ExerciseView() {
                 .filter((set) => set.completed && !set.warmup)
                 .map((set) => `${formatWeight(set.weightLb, profile.units)} × ${set.reps}`)
                 .join("  ·  ") || "Logged"}
+              {exercise.perSide ? " each side" : ""}
             </p>
           </li>
         ))}
